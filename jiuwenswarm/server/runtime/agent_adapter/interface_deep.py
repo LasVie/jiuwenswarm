@@ -15293,6 +15293,12 @@ class JiuWenSwarmDeepAdapter:
             or "web"
         )
         stage_timer.mark("cwd_seed")
+        if bind_request and self._is_session_scoped_adapter:
+            # Rollback (JIUWENSWARM_RECOVERABLE=1) snapshots the directory this round works in.
+            from jiuwenswarm.server.runtime import recoverable_runtime
+
+            await recoverable_runtime.attach(self._instance, runtime_config.session_id, task_workspace)
+            stage_timer.mark("recoverable")
 
         self._sync_a4p_tools_for_runtime(
             get_config(),

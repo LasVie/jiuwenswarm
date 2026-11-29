@@ -34,6 +34,7 @@ __all__ = [
     "HarmonyOSAdapter",
     "ConfigAdapter",
     "DesignerAdapter",
+    "RecoverableAdapter",
 ]
 
 _EXPORTS = {
@@ -46,6 +47,7 @@ _EXPORTS = {
     "HarmonyOSAdapter": "jiuwenswarm.server.runtime.gateway_adapter.harmonyos_adapter",
     "ConfigAdapter": "jiuwenswarm.server.runtime.gateway_adapter.config_adapter",
     "DesignerAdapter": "jiuwenswarm.server.runtime.gateway_adapter.designer_adapter",
+    "RecoverableAdapter": "jiuwenswarm.server.runtime.gateway_adapter.recoverable_adapter",
 }
 
 

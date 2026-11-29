@@ -228,6 +228,7 @@ from jiuwenswarm.server.runtime.gateway_adapter import (
     HarmonyOSAdapter,
     MemoryAdapter,
     ProjectAdapter,
+    RecoverableAdapter,
     SessionAdapter,
     WorkspaceFileAdapter,
 )
@@ -1379,6 +1380,7 @@ class AgentWebSocketServer:
             ProjectAdapter(runtime_probe=self._execution_runtime),
             DesignerAdapter(),
             HarmonyOSAdapter(),
+            RecoverableAdapter(),
             ConfigAdapter(on_config_saved=self._reload_after_config_save),
             self._jiuwenmate_web,
         ):
@@ -2412,6 +2414,7 @@ class AgentWebSocketServer:
                     ProjectAdapter(runtime_probe=self._execution_runtime),
                     DesignerAdapter(),
                     HarmonyOSAdapter(),
+                    RecoverableAdapter(),
                     ConfigAdapter(on_config_saved=self._reload_after_config_save),
                     self._jiuwenmate_web,
                 ):

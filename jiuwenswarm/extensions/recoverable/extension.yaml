@@ -1,0 +1,9 @@
+id: recoverable
+name: Session Rollback
+version: 0.1.0
+description: Forwards the chat page's rollback requests (recoverable.*) to the AgentServer; on with JIUWENSWARM_RECOVERABLE=1
+author: JiuwenSwarm
+min_jiuwenswarm_version: "0.2.5"
+package_type: application
+dependencies: {}
+permissions: []
