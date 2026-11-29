@@ -6823,5 +6823,48 @@
       "blocked": "等待中",
       "stopped": "已停止"
     }
+  },
+  "recoverable": {
+    "title": "检查点",
+    "head": "当前",
+    "kindRollback": "回退点",
+    "noLabel": "（无描述）",
+    "rollbackHere": "回退到这里",
+    "busy": "会话正在运行，本轮结束后才能回退。",
+    "unavailable": "此会话不能回退：{{reason}}",
+    "empty": "还没有检查点。对话一轮后，每一步都会生成检查点。",
+    "note": "已回退到检查点 #{{seq}}：{{label}}",
+    "plan": {
+      "title": "回退到检查点 #{{seq}}",
+      "loading": "正在计算回退计划…",
+      "discards": "将丢弃此检查点之后的 {{count}} 个检查点，以及这段对话。",
+      "lostCommits": "工作区的 git 将回到此检查点，之后的 {{count}} 个提交会从当前分支消失。",
+      "contextOnly": "文件和外部操作都没有变化，只回退对话。",
+      "undos": "反向操作",
+      "undosHint": "按从新到旧的顺序执行；取消勾选的不执行。",
+      "review": "命令曾失败，需确认才执行",
+      "filesWrite": "恢复的文件",
+      "filesDelete": "删除的文件",
+      "buildOutputs": "删除的构建产物",
+      "filesUnrecoverable": "无法恢复的文件",
+      "packages": "依赖环境",
+      "processes": "将停止后台进程：{{pids}}",
+      "cancelledCalls": "将取消的待确认操作",
+      "notUndone": "撤销不了（只报告）",
+      "retained": "保留，不回退",
+      "noFiles": "此会话的工作区不在本机，文件不会回退。",
+      "confirm": "确认回退"
+    },
+    "result": {
+      "status": {
+        "completed": "回退完成",
+        "partial": "部分完成"
+      },
+      "counts": "写回 {{written}} 个文件，删除 {{deleted}} 个文件，执行 {{undone}} 条反向操作。",
+      "failed": "未完成的反向操作",
+      "unrestored": "未能恢复的文件",
+      "packageErrors": "依赖环境的问题",
+      "nextRound": "对话已回到检查点，下一轮起模型从这里继续。"
+    }
   }
 }

@@ -1,0 +1,225 @@
+.recoverable-drawer {
+  position: fixed;
+  top: 56px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 32px));
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-elevated);
+  box-shadow: var(--effect-shadow-xl);
+  overflow: hidden;
+}
+
+.recoverable-drawer__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 16px 12px 12px 16px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.recoverable-drawer__heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.recoverable-drawer__heading h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.recoverable-drawer__root {
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.recoverable-drawer__notice,
+.recoverable-drawer__error {
+  margin: 12px 16px 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-text-secondary);
+}
+
+.recoverable-drawer__error {
+  color: var(--color-feedback-danger);
+}
+
+.recoverable-drawer__list {
+  flex: 1;
+  margin: 0;
+  padding: 8px 12px 16px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.recoverable-drawer__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.recoverable-drawer__item-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.recoverable-drawer__seq {
+  font-weight: 600;
+}
+
+.recoverable-drawer__time {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.recoverable-drawer__label {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 20px;
+  word-break: break-all;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.recoverable-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: min(760px, calc(100vh - 32px));
+}
+
+.recoverable-dialog__header {
+  padding: 20px 24px 8px;
+}
+
+.recoverable-dialog__header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 26px;
+}
+
+.recoverable-dialog__target {
+  margin-top: 4px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 20px;
+  word-break: break-all;
+}
+
+.recoverable-dialog__body {
+  flex: 1;
+  min-height: 80px;
+  padding: 8px 24px 16px;
+  overflow-y: auto;
+}
+
+.recoverable-dialog__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 24px 20px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.recoverable-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.recoverable-plan__summary {
+  margin: 0;
+}
+
+.recoverable-plan__muted {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.recoverable-plan__warning {
+  margin: 0;
+  color: var(--color-feedback-warning-text);
+}
+
+.recoverable-plan__error {
+  margin: 0;
+  color: var(--color-feedback-danger);
+  word-break: break-all;
+}
+
+.recoverable-plan__section h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.recoverable-plan__count {
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+
+.recoverable-plan__paths,
+.recoverable-plan__effects {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recoverable-plan__paths li {
+  padding: 2px 0;
+  word-break: break-all;
+}
+
+.recoverable-plan__effects li label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+.recoverable-plan__effects input {
+  margin-top: 3px;
+}
+
+.recoverable-plan__effect {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.recoverable-plan__effect-call {
+  word-break: break-all;
+}
+
+.recoverable-plan__effect code {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--color-surface-muted);
+  font-size: 12px;
+  word-break: break-all;
+}

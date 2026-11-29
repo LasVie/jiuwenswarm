@@ -6826,5 +6826,48 @@
       "blocked": "Waiting",
       "stopped": "Stopped"
     }
+  },
+  "recoverable": {
+    "title": "Checkpoints",
+    "head": "Current",
+    "kindRollback": "Rollback",
+    "noLabel": "(no description)",
+    "rollbackHere": "Roll back here",
+    "busy": "The session is running. You can roll back after this round ends.",
+    "unavailable": "This session cannot roll back: {{reason}}",
+    "empty": "No checkpoints yet. After a round, every step gets one.",
+    "note": "Rolled back to checkpoint #{{seq}}: {{label}}",
+    "plan": {
+      "title": "Roll back to checkpoint #{{seq}}",
+      "loading": "Working out the rollback plan…",
+      "discards": "Discards the {{count}} checkpoints after this one, and that part of the conversation.",
+      "lostCommits": "Git in the workspace goes back to this checkpoint; {{count}} later commits leave the current branch.",
+      "contextOnly": "No files or outside actions changed; only the conversation goes back.",
+      "undos": "Undo actions",
+      "undosHint": "Run newest first; unchecked ones are skipped.",
+      "review": "The command failed; runs only when checked",
+      "filesWrite": "Files restored",
+      "filesDelete": "Files deleted",
+      "buildOutputs": "Build outputs deleted",
+      "filesUnrecoverable": "Files that cannot be restored",
+      "packages": "Dependency environments",
+      "processes": "Background processes to stop: {{pids}}",
+      "cancelledCalls": "Pending confirmations to cancel",
+      "notUndone": "Cannot be undone (reported only)",
+      "retained": "Kept, not rolled back",
+      "noFiles": "This session's workspace is not on this machine; files are not rolled back.",
+      "confirm": "Roll back"
+    },
+    "result": {
+      "status": {
+        "completed": "Rollback complete",
+        "partial": "Partly done"
+      },
+      "counts": "Wrote back {{written}} files, deleted {{deleted}} files, ran {{undone}} undo actions.",
+      "failed": "Undo actions not done",
+      "unrestored": "Files not restored",
+      "packageErrors": "Dependency environment problems",
+      "nextRound": "The conversation is back at the checkpoint; the model continues from here next round."
+    }
   }
 }

@@ -1,5 +1,6 @@
 import { isConversationModelGroupBlocked } from './multi-session/state/conversationModelSelection';
 import { HistoryRefreshQueue } from './features/historyRefreshQueue';
+import { HISTORY_REFRESH_EVENT } from './features/recoverable/recoverableApi';
 import {
   applyMultiModelCollaborationSnapshot,
   getMultiModelCollaborationRevision,
@@ -703,6 +704,17 @@ function AppContent({
     // 在跑则保持 busy、延后刷新，不会清掉新轮的流式缓冲。
     void loadSessionMetadataRef.current?.(targetSessionId);
   }), []);
+  // 会话回退（features/recoverable）截断了后端历史后，按同一条路径重拉该会话的历史。
+  useEffect(() => {
+    const handler = (event: Event) => {
+      const targetSessionId = (event as CustomEvent<{ sessionId?: unknown }>).detail?.sessionId;
+      if (typeof targetSessionId !== 'string' || !targetSessionId) return;
+      historyRefreshQueueRef.current.request(targetSessionId);
+      setHistoryRecoveryRevision((revision) => revision + 1);
+    };
+    window.addEventListener(HISTORY_REFRESH_EVENT, handler);
+    return () => window.removeEventListener(HISTORY_REFRESH_EVENT, handler);
+  }, []);
   const sessionRestoreQueueRef = useRef<Promise<void>>(Promise.resolve());
   const sessionMetadataRequestsRef = useRef(new Map<string, Promise<Session | null>>());
   // 断线重连后的首次元数据快照允许纠正运行态：断线期间终态事件可能已经丢失。

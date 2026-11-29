@@ -159,3 +159,4 @@
 | `features/A4PAuthorizationModal` | `a4p-authorization` | A4P 授权卡片及范围选择 |
 
 | `features/groupChat` | `group-chat` | 群聊创建、成员、公开消息、任务卡片与产物 |
+| `features/recoverable` | `recoverable` | 会话检查点抽屉;回退计划确认框;回退结果 |
