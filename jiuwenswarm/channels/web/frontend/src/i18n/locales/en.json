@@ -8409,5 +8409,58 @@
     "summary": {
       "quotaExpand": "Requested quota {{size}}"
     }
+  },
+  "toolUndo": {
+    "title": "Tool undo",
+    "busy": "The agent is running; undo after this round ends.",
+    "unavailable": "This session cannot undo: {{reason}}",
+    "empty": "No operations yet. Send a message; after the round this lists what each tool call changed.",
+    "round": "Round {{round}}",
+    "undoRound": "Undo round",
+    "undoSelected": "Undo selected ({{count}})",
+    "noChanges": "Nothing changed in this round.",
+    "resumed": "(continued after a confirmation)",
+    "undoneBy": "Undone by #{{id}}",
+    "cannotUndo": "Cannot undo",
+    "byModel": "By the model",
+    "byHuman": "By a person",
+    "undoOf": "Undo of {{ids}}",
+    "files": "Changed: {{files}}",
+    "how": "Undo: {{how}}",
+    "reason": "Reason: {{reason}}",
+    "plan": {
+      "title": "Undo {{count}} operations",
+      "hint": "Runs newest first; unchecked commands are not run. The chat is not rolled back; the model hears what was undone at the next round.",
+      "loading": "Planning the undo…",
+      "pulledIn": "Taken along: it changed the same things later",
+      "changedAfter": "You changed it afterwards; check to overwrite",
+      "blocker": "Cannot undo: {{reason}}",
+      "confirm": "Undo",
+      "refused": "Cannot undo"
+    },
+    "action": {
+      "stop": "Stop process",
+      "command": "Run command",
+      "remove_env": "Remove environment",
+      "restore_env": "Restore dependencies",
+      "write": "Write back",
+      "delete": "Delete",
+      "external": "Write back outside path"
+    },
+    "outcome": {
+      "undone": "done",
+      "failed": "failed",
+      "kept": "kept (changed afterwards)",
+      "cancelled": "cancelled",
+      "skipped": "skipped (an undo of the same object failed)"
+    },
+    "result": {
+      "title": "Undo result",
+      "completed": "Completed",
+      "partial": "Partly done",
+      "undone": "undone",
+      "notUndone": "not fully undone",
+      "noteTitle": "At the next round the model gets this note:"
+    }
   }
 }
