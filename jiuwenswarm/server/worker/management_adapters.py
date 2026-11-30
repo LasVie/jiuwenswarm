@@ -126,6 +126,18 @@ _PROVIDERS = {
             }
         ),
     ),
+    "tool_undo": (
+        "jiuwenswarm.server.runtime.gateway_adapter.tool_undo_adapter",
+        "ToolUndoAdapter",
+        frozenset(
+            {
+                ReqMethod.UNDO_ROUNDS.value,
+                ReqMethod.UNDO_PLAN.value,
+                ReqMethod.UNDO_APPLY.value,
+                ReqMethod.UNDO_DECLINE.value,
+            }
+        ),
+    ),
     "harmonyos": (
         "jiuwenswarm.server.runtime.gateway_adapter.harmonyos_adapter",
         "HarmonyOSAdapter",
