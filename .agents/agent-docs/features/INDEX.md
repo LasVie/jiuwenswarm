@@ -227,6 +227,7 @@ generated: true
 | ID / 文档 | 类型 | 标题 | 作者 | 关联 D |
 |---|---|---|---|---|
 | [F_20261119_1624_beta3-extensions-develop-port](F_20261119_1624_beta3-extensions-develop-port.md) | F | beta3 扩展能力线性迁入 develop | lizhiyuan | 无独立 D：按用户明确确认的逐笔迁移、保留 develop 行为和 Gateway 跨仓边界执行；本次没有另立设计，原扩展契约沿用模块内规约。 |
+| [F_20261130_1549_tool-undo-drawer](F_20261130_1549_tool-undo-drawer.md) | F | 工具撤销清单的摘要与命令详情 | Song Haoran | D-20261129-1937-tool-undo（非本仓或待定位） |
 
 <a id="module-jiuwenswarm-channels-web-frontend"></a>
 
