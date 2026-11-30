@@ -4,8 +4,7 @@
  * 智能体运行中不能撤销；对话不回退，撤了什么会在下一轮告诉模型。
  * 后端未开启工具撤销（JIUWENSWARM_TOOL_UNDO）时不渲染。
  */
-import { useCallback, useEffect, useId, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { RefreshCw, Undo2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button, Dialog, Tag } from '../../components/ui';
@@ -20,6 +19,7 @@ import {
   type UndoResult,
 } from './toolUndoApi';
 import { OperationRow } from './OperationRow';
+import { ToolUndoDrawer } from './ToolUndoDrawer';
 import './ToolUndoPanel.css';
 
 function errorText(error: unknown): string {
@@ -160,6 +160,7 @@ type DialogState =
 export function ToolUndoHeaderButton({ sessionId, busy }: { sessionId: string | null; busy: boolean }) {
   const { t } = useTranslation();
   const titleId = useId();
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const [info, setInfo] = useState<RoundsResponse | null>(null);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -258,8 +259,8 @@ export function ToolUndoHeaderButton({ sessionId, busy }: { sessionId: string | 
   const rounds: RoundView[] = info.rounds ?? [];
   const locked = busy || info.available === false;
   const drawer = open
-    ? createPortal(
-        <aside className="tool-undo-drawer" data-testid="tool-undo-drawer" aria-label={t('toolUndo.title')}>
+    ? (
+        <ToolUndoDrawer triggerRef={triggerRef} label={t('toolUndo.title')}>
           <header className="tool-undo-drawer__header">
             <div className="tool-undo-drawer__heading">
               <h2 data-testid="tool-undo-drawer-title">{t('toolUndo.title')}</h2>
@@ -362,8 +363,7 @@ export function ToolUndoHeaderButton({ sessionId, busy }: { sessionId: string | 
               );
             })}
           </ol>
-        </aside>,
-        document.body,
+        </ToolUndoDrawer>
       )
     : null;
 
@@ -379,10 +379,11 @@ export function ToolUndoHeaderButton({ sessionId, busy }: { sessionId: string | 
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
         className={`chat-header-icon-btn ${open ? 'chat-header-icon-btn--active' : ''}`}
         data-testid="tool-undo-header-toggle"
-        aria-pressed={open}
+        aria-expanded={open}
         title={t('toolUndo.title')}
         aria-label={t('toolUndo.title')}
         onClick={() => setOpen((value) => !value)}
