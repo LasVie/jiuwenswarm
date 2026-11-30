@@ -285,11 +285,23 @@
 }
 
 .tool-undo-op__title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-  word-break: break-all;
+  display: list-item;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.tool-undo-op__title .ui-tag {
+  margin-inline-start: 4px;
+}
+
+.tool-undo-op__arguments {
+  margin: 4px 0;
+  padding: 6px 8px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .tool-undo-op__line {

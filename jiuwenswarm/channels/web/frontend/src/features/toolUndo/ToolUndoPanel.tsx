@@ -14,64 +14,16 @@ import {
   declineUndo,
   listRounds,
   planUndo,
-  type OperationView,
   type RoundView,
   type RoundsResponse,
   type UndoPlan,
   type UndoResult,
 } from './toolUndoApi';
+import { OperationRow } from './OperationRow';
 import './ToolUndoPanel.css';
 
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
-}
-
-function OperationRow({
-  op,
-  checked,
-  disabled,
-  onToggle,
-}: {
-  op: OperationView;
-  checked: boolean;
-  disabled: boolean;
-  onToggle: (checked: boolean) => void;
-}) {
-  const { t } = useTranslation();
-  const what = op.undo_of.length > 0 ? t('toolUndo.undoOf', { ids: op.undo_of.map((n) => `#${n}`).join(', ') }) : op.args_summary;
-  const shownFiles = op.files.slice(0, 8).join(', ') + (op.files.length > 8 ? ` …(${op.files.length})` : '');
-  return (
-    <li className={`tool-undo-op ${op.undoable ? '' : 'tool-undo-op--greyed'}`} data-testid="tool-undo-op" data-variant={op.op_id}>
-      <input
-        type="checkbox"
-        checked={checked}
-        disabled={disabled || !op.undoable}
-        data-testid="tool-undo-op-checkbox"
-        data-variant={op.op_id}
-        aria-label={`#${op.op_id}`}
-        onChange={(event) => onToggle(event.target.checked)}
-      />
-      <div className="tool-undo-op__body">
-        <div className="tool-undo-op__title">
-          <span>
-            #{op.op_id} {op.tool_name}: {what}
-          </span>
-          {op.undone_by ? <Tag variant="success">{t('toolUndo.undoneBy', { id: op.undone_by })}</Tag> : null}
-          {!op.undone_by && !op.undoable ? <Tag variant="neutral">{t('toolUndo.cannotUndo')}</Tag> : null}
-          {op.undo_of.length > 0 ? (
-            <Tag variant="info">{op.initiator === 'model' ? t('toolUndo.byModel') : t('toolUndo.byHuman')}</Tag>
-          ) : null}
-        </div>
-        {op.files.length > 0 ? <div className="tool-undo-op__line">{t('toolUndo.files', { files: shownFiles })}</div> : null}
-        {op.undoable && op.undo.length > 0 ? (
-          <div className="tool-undo-op__line">{t('toolUndo.how', { how: op.undo.join('; ') })}</div>
-        ) : null}
-        {!op.undoable && !op.undone_by && op.reason ? (
-          <div className="tool-undo-op__line">{t('toolUndo.reason', { reason: op.reason })}</div>
-        ) : null}
-      </div>
-    </li>
-  );
 }
 
 function PlanBody({

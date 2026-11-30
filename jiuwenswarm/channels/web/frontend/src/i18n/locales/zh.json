@@ -8424,6 +8424,18 @@
     "byModel": "模型发起",
     "byHuman": "人发起",
     "undoOf": "撤销 {{ids}}",
+    "summary": {
+      "createdEnvironment": "创建依赖环境 {{path}}",
+      "changedPackages": "变更 {{path}} 中的依赖包",
+      "createdPath": "新建 {{path}}",
+      "changedPath": "变更 {{path}}",
+      "changedPaths": "变更 {{path}} 等 {{count}} 项",
+      "startedProcess": "启动后台进程 {{path}}",
+      "program": "运行 {{program}}",
+      "shell": "运行终端命令",
+      "code": "运行代码",
+      "tool": "调用 {{tool}} 工具"
+    },
     "files": "改动：{{files}}",
     "how": "撤销：{{how}}",
     "reason": "原因：{{reason}}",

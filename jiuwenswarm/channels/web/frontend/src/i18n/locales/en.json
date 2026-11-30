@@ -8425,6 +8425,18 @@
     "byModel": "By the model",
     "byHuman": "By a person",
     "undoOf": "Undo of {{ids}}",
+    "summary": {
+      "createdEnvironment": "Created dependency environment {{path}}",
+      "changedPackages": "Changed packages in {{path}}",
+      "createdPath": "Created {{path}}",
+      "changedPath": "Changed {{path}}",
+      "changedPaths": "Changed {{count}} paths including {{path}}",
+      "startedProcess": "Started background process {{path}}",
+      "program": "Ran {{program}}",
+      "shell": "Ran a terminal command",
+      "code": "Ran code",
+      "tool": "Called {{tool}}"
+    },
     "files": "Changed: {{files}}",
     "how": "Undo: {{how}}",
     "reason": "Reason: {{reason}}",
