@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test:memory-portal": "node --test tests/memoryPortal.test.mjs",
-    "test:tool-undo": "esbuild src/features/toolUndo/OperationRow.tsx --bundle --packages=external --platform=node --format=esm --jsx=automatic --loader:.css=empty --outfile=node_modules/.cache/tool-undo/OperationRow.mjs && node --import ./tests/fixtures/browserGlobals.mjs --test tests/toolUndoOperationRow.test.mjs",
+    "test:tool-undo": "esbuild src/features/toolUndo/OperationRow.tsx src/features/toolUndo/ToolUndoDrawer.tsx --bundle --packages=external --platform=node --format=esm --jsx=automatic --loader:.css=empty --out-extension:.js=.mjs --outdir=node_modules/.cache/tool-undo && node --import ./tests/fixtures/browserGlobals.mjs --test tests/toolUndoOperationRow.test.mjs tests/toolUndoDrawer.test.mjs",
     "test:entity-header-tags": "esbuild src/components/ui/EntityHeader/EntityHeader.tsx --bundle --packages=external --platform=node --format=esm --jsx=automatic --loader:.css=empty --outfile=node_modules/.cache/entity-header/EntityHeader.mjs && node --test tests/entityHeaderTags.test.mjs",
     "test:expert-team-batch": "node --test tests/expertTeamBatch.test.mjs",
     "test:video-duplex": "node ../../../extensions/video_duplex/tests/frontend/testSupport.mjs",
