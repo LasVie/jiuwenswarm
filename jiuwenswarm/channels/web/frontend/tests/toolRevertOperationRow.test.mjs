@@ -87,3 +87,14 @@ test('a call still running is not reported as interrupted', async () => {
   assert.ok(!list.textContent.includes('执行中断'));
   assert.match(list.querySelector('[data-testid="tool-revert-op-note"]').textContent, /还在运行/);
 });
+
+test('a package change is titled by its environment and shows which packages go back', async () => {
+  await render({
+    ...createLog, op_id: 2, args_summary: '.venv/bin/python -m pip install foo==1.1', files: [],
+    revert: ['restore the packages of .venv: foo 1.1 → 1.0'],
+  });
+  const summary = list.querySelector('summary');
+  assert.match(summary.textContent, /^#2 变更 \.venv 中的依赖包$/);
+  summary.click();
+  assert.match(list.textContent, /撤销：restore the packages of \.venv: foo 1\.1 → 1\.0/);
+});
