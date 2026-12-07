@@ -16,7 +16,8 @@ function operationTitle(op: OperationView, t: TFunction): string {
     ['stop background process ', 'startedProcess'],
   ] as const) {
     const effect = op.revert.find((line) => line.startsWith(prefix));
-    if (effect) return t(`toolRevert.summary.${label}`, { path: effect.slice(prefix.length) });
+    // "restore the packages of .venv: foo 1.1 → 1.0" names the environment before the colon.
+    if (effect) return t(`toolRevert.summary.${label}`, { path: effect.slice(prefix.length).split(': ')[0] });
   }
   if (op.files.length === 1) {
     const path = op.files[0];

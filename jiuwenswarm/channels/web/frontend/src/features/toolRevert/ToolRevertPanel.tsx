@@ -99,9 +99,10 @@ function PlanBody({
                 );
               }
               return (
-                <li key={action.action_id}>
+                <li key={action.action_id} data-testid="tool-revert-plan-action" data-variant={action.action_id}>
                   · {label}
                   <code>{action.target}</code>
+                  {action.detail ? <span className="tool-revert-plan__muted"> {action.detail}</span> : null}
                 </li>
               );
             })}
