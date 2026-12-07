@@ -8421,6 +8421,7 @@
     "noChanges": "Nothing changed in this round.",
     "resumed": "(continued after a confirmation)",
     "revertedBy": "Reverted by #{{id}}",
+    "revertedPartlyBy": "Partly reverted by #{{id}}",
     "cannotRevert": "Cannot revert",
     "interrupted": "Interrupted",
     "interruptedReason": "Interrupted, outcome unknown: this {{tool}} call stopped before it returned, so what it changed is unknown and it cannot be reverted safely. Check the affected files yourself if needed.",
@@ -8449,6 +8450,10 @@
       "hint": "Runs newest first; unchecked commands are not run. The chat is not rolled back; the model hears what was reverted at the next round.",
       "loading": "Planning the revert…",
       "pulledIn": "Taken along: it changed the same things later",
+      "pulledInBy": "Taken along: it changed {{objects}} after #{{id}}, so #{{id}} cannot be reverted without it",
+      "selectedTag": "Selected",
+      "pulledInTag": "Taken along",
+      "irreversible": "Cannot be reverted: its effect outside the workspace (such as a notice or request already sent) stays in effect; the revert only restores what it changed in the workspace",
       "changedAfter": "You changed it afterwards; check to overwrite",
       "blocker": "Cannot revert: {{reason}}",
       "confirm": "Revert",
@@ -8466,16 +8471,30 @@
     "outcome": {
       "reverted": "done",
       "failed": "failed",
-      "kept": "kept (changed afterwards)",
+      "kept": "not done, kept (changed afterwards)",
       "cancelled": "cancelled",
-      "skipped": "skipped (a revert of the same object failed)"
+      "skipped": "skipped (a revert of the same object failed)",
+      "not_empty": "not done, kept: the directory is not empty (it holds things the call did not create)"
+    },
+    "done": {
+      "stop": "Stopped process",
+      "command": "Ran command",
+      "remove_env": "Removed environment",
+      "restore_env": "Restored dependencies",
+      "write": "Wrote back",
+      "delete": "Deleted",
+      "external": "Wrote back outside path"
     },
     "result": {
       "title": "Revert result",
       "completed": "Completed",
       "partial": "Partly done",
       "reverted": "reverted",
+      "partlyReverted": "partly reverted",
       "notReverted": "not fully reverted",
+      "pulledInBy": " (taken along: it changed {{objects}} after #{{id}})",
+      "irreversible": "Still in effect, cannot be reverted: its effect outside the workspace was not undone ({{reason}})",
+      "blocker": "Not reverted: {{reason}}",
       "noteTitle": "At the next round the model gets this note:"
     }
   }

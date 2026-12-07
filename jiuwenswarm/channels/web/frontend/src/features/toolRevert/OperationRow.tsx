@@ -62,7 +62,11 @@ export function OperationRow({ op, checked, disabled, onToggle }: {
         <details>
           <summary className="tool-revert-op__title" data-testid="tool-revert-op-summary">
             #{op.op_id} {operationTitle(op, t)}
-            {op.reverted_by && <Tag variant="success">{t('toolRevert.revertedBy', { id: op.reverted_by })}</Tag>}
+            {op.reverted_by && (
+              <Tag variant={op.reverted_partly ? 'warning' : 'success'}>
+                {t(op.reverted_partly ? 'toolRevert.revertedPartlyBy' : 'toolRevert.revertedBy', { id: op.reverted_by })}
+              </Tag>
+            )}
             {op.interrupted && <Tag variant="warning">{t('toolRevert.interrupted')}</Tag>}
             {running && <Tag variant="info">{t('toolRevert.running')}</Tag>}
             {!op.reverted_by && !op.revertible && !op.interrupted && !running && <Tag>{t('toolRevert.cannotRevert')}</Tag>}

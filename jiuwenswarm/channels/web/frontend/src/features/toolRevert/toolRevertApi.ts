@@ -15,6 +15,8 @@ export interface OperationView {
   /** 调用在记录结果前中断（进程退出或本轮被取消）：改动未知，不可撤销。仍在运行的调用 status 也是 intended，但这里为 false。 */
   interrupted?: boolean;
   reverted_by: number | null;
+  /** 撤销留下了它的一部分：撤不回的外部效果，或保留的路径（如非空目录）。 */
+  reverted_partly?: boolean;
   revert_of: number[];
   initiator: 'human' | 'model' | null;
   files: string[];
@@ -38,7 +40,8 @@ export interface RoundsResponse {
 }
 
 export type ActionKind = 'stop' | 'command' | 'remove_env' | 'restore_env' | 'write' | 'delete' | 'external';
-export type ActionOutcome = 'reverted' | 'failed' | 'kept' | 'cancelled' | 'skipped';
+/** not_empty：调用创建的目录里还有别的东西（如用户后放的文件），目录保留，动作没有执行。 */
+export type ActionOutcome = 'reverted' | 'failed' | 'kept' | 'cancelled' | 'skipped' | 'not_empty';
 
 export interface RevertAction {
   action_id: string;
@@ -56,9 +59,17 @@ export interface PlannedOperation {
   tool_name: string;
   args_summary: string;
   pulled_in: boolean;
+  /** 连带它的那项操作：撤销单里改过同一对象、比它早的第一项。 */
+  pulled_by?: number | null;
+  /** 它和 pulled_by 都改过的对象，如 status.txt。 */
+  shared?: string[];
+  /** 它在工作区外有撤不回的效果（如已发出的通知），撤销后仍然有效。 */
+  irreversible?: boolean;
   actions: RevertAction[];
   blockers: string[];
   reverted: boolean;
+  /** 执行后才有：已撤销，但留下了一部分（撤不回的效果或保留的路径）。 */
+  partial?: boolean;
 }
 
 export interface RevertPlan {

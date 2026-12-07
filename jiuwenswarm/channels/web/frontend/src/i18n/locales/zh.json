@@ -8420,6 +8420,7 @@
     "noChanges": "这一轮没有改动。",
     "resumed": "（确认后继续）",
     "revertedBy": "已被 #{{id}} 撤销",
+    "revertedPartlyBy": "已被 #{{id}} 部分撤销",
     "cannotRevert": "不可撤销",
     "interrupted": "执行中断",
     "interruptedReason": "执行中断，改动结果未知：这次 {{tool}} 调用没来得及返回结果，系统不知道它改了什么，无法安全撤销。需要时请自己检查相关文件。",
@@ -8448,6 +8449,10 @@
       "hint": "从新到旧执行；取消勾选的命令不执行。对话不会回退，撤了什么会在下一轮告诉模型。",
       "loading": "正在生成撤销单…",
       "pulledIn": "连带：它之后改了相同的东西，一起撤销",
+      "pulledInBy": "连带：它在 #{{id}} 之后也改了 {{objects}}，撤销 #{{id}} 必须先撤销它",
+      "selectedTag": "已选",
+      "pulledInTag": "连带",
+      "irreversible": "撤不回：它在工作区外的效果（如已发出的通知、请求）确认后仍然有效，撤销只恢复它在工作区里的改动",
       "changedAfter": "你之后改过它，勾上才会覆盖",
       "blocker": "撤不了：{{reason}}",
       "confirm": "确认撤销",
@@ -8465,16 +8470,30 @@
     "outcome": {
       "reverted": "已完成",
       "failed": "失败",
-      "kept": "保留（之后被改过）",
+      "kept": "没有执行，已保留（之后被改过）",
       "cancelled": "已取消",
-      "skipped": "跳过（同一对象的撤销失败）"
+      "skipped": "跳过（同一对象的撤销失败）",
+      "not_empty": "没有执行，已保留，目录非空（里面还有不是这次调用创建的东西）"
+    },
+    "done": {
+      "stop": "已停止进程",
+      "command": "已执行命令",
+      "remove_env": "已删除环境",
+      "restore_env": "已恢复依赖",
+      "write": "已写回",
+      "delete": "已删除",
+      "external": "已写回外部路径"
     },
     "result": {
       "title": "撤销结果",
       "completed": "全部完成",
       "partial": "部分完成",
       "reverted": "已撤销",
+      "partlyReverted": "部分撤销",
       "notReverted": "未完全撤销",
+      "pulledInBy": "（连带：它在 #{{id}} 之后也改了 {{objects}}）",
+      "irreversible": "仍然有效、撤不回：它在工作区外的效果没有撤销（{{reason}}）",
+      "blocker": "没有撤销：{{reason}}",
       "noteTitle": "下一轮开始时，模型会收到这段说明："
     }
   }

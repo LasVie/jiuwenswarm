@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { RefreshCw, Undo2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button, Dialog, Tag } from '../../components/ui';
+import { Button, Dialog } from '../../components/ui';
 import {
   applyRevert,
   declineRevert,
@@ -19,136 +19,12 @@ import {
   type RevertResult,
 } from './toolRevertApi';
 import { OperationRow } from './OperationRow';
+import { PlanBody, ResultBody } from './RevertPlanView';
 import { ToolRevertDrawer } from './ToolRevertDrawer';
 import './ToolRevertPanel.css';
 
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
-}
-
-function PlanBody({
-  plan,
-  included,
-  cancelled,
-  onInclude,
-  onCancel,
-  disabled,
-}: {
-  plan: RevertPlan;
-  included: Set<string>;
-  cancelled: Set<string>;
-  onInclude: (path: string, checked: boolean) => void;
-  onCancel: (actionId: string, run: boolean) => void;
-  disabled: boolean;
-}) {
-  const { t } = useTranslation();
-  return (
-    <div className="tool-revert-plan" data-testid="tool-revert-plan-body">
-      <p className="tool-revert-plan__muted">{t('toolRevert.plan.hint')}</p>
-      {plan.operations.map((op) => (
-        <section key={op.op_id} className="tool-revert-plan__section" data-testid="tool-revert-plan-op" data-variant={op.op_id}>
-          <h3>
-            #{op.op_id} {op.tool_name}: {op.args_summary}
-          </h3>
-          {op.pulled_in ? <p className="tool-revert-plan__warning">{t('toolRevert.plan.pulledIn')}</p> : null}
-          <ul className="tool-revert-plan__effects">
-            {op.actions.map((action) => {
-              const label = `${t(`toolRevert.action.${action.kind}`)} `;
-              if (action.kind === 'command') {
-                return (
-                  <li key={action.action_id}>
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={!cancelled.has(action.action_id)}
-                        disabled={disabled}
-                        data-testid="tool-revert-plan-command"
-                        data-variant={action.action_id}
-                        onChange={(event) => onCancel(action.action_id, event.target.checked)}
-                      />
-                      <span className="tool-revert-plan__effect">
-                        <span>{label}</span>
-                        <code>{action.target}</code>
-                        {action.detail ? <span className="tool-revert-plan__muted">{action.detail}</span> : null}
-                      </span>
-                    </label>
-                  </li>
-                );
-              }
-              if (plan.changed_after.includes(action.target)) {
-                return (
-                  <li key={action.action_id}>
-                    <label className="tool-revert-plan__warning">
-                      <input
-                        type="checkbox"
-                        checked={included.has(action.target)}
-                        disabled={disabled}
-                        data-testid="tool-revert-plan-include"
-                        data-variant={action.target}
-                        onChange={(event) => onInclude(action.target, event.target.checked)}
-                      />
-                      <span className="tool-revert-plan__effect">
-                        <span>
-                          {label}
-                          <code>{action.target}</code>
-                        </span>
-                        <span>{t('toolRevert.plan.changedAfter')}</span>
-                      </span>
-                    </label>
-                  </li>
-                );
-              }
-              return (
-                <li key={action.action_id} data-testid="tool-revert-plan-action" data-variant={action.action_id}>
-                  · {label}
-                  <code>{action.target}</code>
-                  {action.detail ? <span className="tool-revert-plan__muted"> {action.detail}</span> : null}
-                </li>
-              );
-            })}
-          </ul>
-          {op.blockers.map((blocker) => (
-            <p key={blocker} className="tool-revert-plan__error">
-              {t('toolRevert.plan.blocker', { reason: blocker })}
-            </p>
-          ))}
-        </section>
-      ))}
-    </div>
-  );
-}
-
-function ResultBody({ result }: { result: RevertResult }) {
-  const { t } = useTranslation();
-  return (
-    <div className="tool-revert-plan" data-testid="tool-revert-result-body">
-      <p className="tool-revert-plan__summary">
-        <Tag variant={result.status === 'completed' ? 'success' : 'warning'} data-testid="tool-revert-result-status">
-          {t(`toolRevert.result.${result.status === 'completed' ? 'completed' : 'partial'}`)}
-        </Tag>
-      </p>
-      {result.operations.map((op) => (
-        <section key={op.op_id} className="tool-revert-plan__section">
-          <h3>
-            #{op.op_id} {op.tool_name}: {op.reverted ? t('toolRevert.result.reverted') : t('toolRevert.result.notReverted')}
-          </h3>
-          <ul className="tool-revert-plan__paths">
-            {op.actions.map((action) => (
-              <li key={action.action_id} className={action.outcome === 'failed' ? 'tool-revert-plan__error' : undefined}>
-                {t(`toolRevert.action.${action.kind}`)} <code>{action.target}</code>:{' '}
-                {action.outcome ? t(`toolRevert.outcome.${action.outcome}`) : ''}
-                {action.message ? ` (${action.message})` : ''}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-      <p className="tool-revert-plan__muted">{t('toolRevert.result.noteTitle')}</p>
-      <pre className="tool-revert-plan__note" data-testid="tool-revert-result-note">
-        {result.note}
-      </pre>
-    </div>
-  );
 }
 
 type DialogState =
