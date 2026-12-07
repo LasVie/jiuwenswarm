@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 
-export function ToolUndoDrawer({ triggerRef, label, children }: {
+export function ToolRevertDrawer({ triggerRef, label, children }: {
   triggerRef: RefObject<HTMLButtonElement>;
   label: string;
   children: ReactNode;
@@ -41,7 +41,7 @@ export function ToolUndoDrawer({ triggerRef, label, children }: {
   }, [triggerRef]);
 
   return createPortal(
-    <aside ref={panelRef} className="tool-undo-drawer" data-testid="tool-undo-drawer" aria-label={label}>
+    <aside ref={panelRef} className="tool-revert-drawer" data-testid="tool-revert-drawer" aria-label={label}>
       {children}
     </aside>,
     document.body,

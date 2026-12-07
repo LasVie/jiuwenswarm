@@ -8410,21 +8410,21 @@
       "quotaExpand": "Requested quota {{size}}"
     }
   },
-  "toolUndo": {
-    "title": "Tool undo",
-    "busy": "The agent is running; undo after this round ends.",
-    "unavailable": "This session cannot undo: {{reason}}",
+  "toolRevert": {
+    "title": "Tool revert",
+    "busy": "The agent is running; revert after this round ends.",
+    "unavailable": "This session cannot revert: {{reason}}",
     "empty": "No operations yet. Send a message; after the round this lists what each tool call changed.",
     "round": "Round {{round}}",
-    "undoRound": "Undo round",
-    "undoSelected": "Undo selected ({{count}})",
+    "revertRound": "Revert round",
+    "revertSelected": "Revert selected ({{count}})",
     "noChanges": "Nothing changed in this round.",
     "resumed": "(continued after a confirmation)",
-    "undoneBy": "Undone by #{{id}}",
-    "cannotUndo": "Cannot undo",
+    "revertedBy": "Reverted by #{{id}}",
+    "cannotRevert": "Cannot revert",
     "byModel": "By the model",
     "byHuman": "By a person",
-    "undoOf": "Undo of {{ids}}",
+    "revertOf": "Revert of {{ids}}",
     "summary": {
       "createdEnvironment": "Created dependency environment {{path}}",
       "changedPackages": "Changed packages in {{path}}",
@@ -8438,17 +8438,17 @@
       "tool": "Called {{tool}}"
     },
     "files": "Changed: {{files}}",
-    "how": "Undo: {{how}}",
+    "how": "Revert: {{how}}",
     "reason": "Reason: {{reason}}",
     "plan": {
-      "title": "Undo {{count}} operations",
-      "hint": "Runs newest first; unchecked commands are not run. The chat is not rolled back; the model hears what was undone at the next round.",
-      "loading": "Planning the undo…",
+      "title": "Revert {{count}} operations",
+      "hint": "Runs newest first; unchecked commands are not run. The chat is not rolled back; the model hears what was reverted at the next round.",
+      "loading": "Planning the revert…",
       "pulledIn": "Taken along: it changed the same things later",
       "changedAfter": "You changed it afterwards; check to overwrite",
-      "blocker": "Cannot undo: {{reason}}",
-      "confirm": "Undo",
-      "refused": "Cannot undo"
+      "blocker": "Cannot revert: {{reason}}",
+      "confirm": "Revert",
+      "refused": "Cannot revert"
     },
     "action": {
       "stop": "Stop process",
@@ -8460,18 +8460,18 @@
       "external": "Write back outside path"
     },
     "outcome": {
-      "undone": "done",
+      "reverted": "done",
       "failed": "failed",
       "kept": "kept (changed afterwards)",
       "cancelled": "cancelled",
-      "skipped": "skipped (an undo of the same object failed)"
+      "skipped": "skipped (a revert of the same object failed)"
     },
     "result": {
-      "title": "Undo result",
+      "title": "Revert result",
       "completed": "Completed",
       "partial": "Partly done",
-      "undone": "undone",
-      "notUndone": "not fully undone",
+      "reverted": "reverted",
+      "notReverted": "not fully reverted",
       "noteTitle": "At the next round the model gets this note:"
     }
   }

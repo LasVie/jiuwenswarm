@@ -8409,21 +8409,21 @@
       "quotaExpand": "申请配额 {{size}}"
     }
   },
-  "toolUndo": {
+  "toolRevert": {
     "title": "工具撤销",
     "busy": "智能体正在运行，这一轮结束后才能撤销。",
     "unavailable": "这个会话不能撤销：{{reason}}",
     "empty": "还没有操作。发一条消息，一轮结束后这里会列出这一轮每次工具调用改了什么。",
     "round": "第 {{round}} 轮",
-    "undoRound": "撤销本轮",
-    "undoSelected": "撤销所选（{{count}}）",
+    "revertRound": "撤销本轮",
+    "revertSelected": "撤销所选（{{count}}）",
     "noChanges": "这一轮没有改动。",
     "resumed": "（确认后继续）",
-    "undoneBy": "已被 #{{id}} 撤销",
-    "cannotUndo": "不可撤销",
+    "revertedBy": "已被 #{{id}} 撤销",
+    "cannotRevert": "不可撤销",
     "byModel": "模型发起",
     "byHuman": "人发起",
-    "undoOf": "撤销 {{ids}}",
+    "revertOf": "撤销 {{ids}}",
     "summary": {
       "createdEnvironment": "创建依赖环境 {{path}}",
       "changedPackages": "变更 {{path}} 中的依赖包",
@@ -8459,7 +8459,7 @@
       "external": "写回外部路径"
     },
     "outcome": {
-      "undone": "已完成",
+      "reverted": "已完成",
       "failed": "失败",
       "kept": "保留（之后被改过）",
       "cancelled": "已取消",
@@ -8469,8 +8469,8 @@
       "title": "撤销结果",
       "completed": "全部完成",
       "partial": "部分完成",
-      "undone": "已撤销",
-      "notUndone": "未完全撤销",
+      "reverted": "已撤销",
+      "notReverted": "未完全撤销",
       "noteTitle": "下一轮开始时，模型会收到这段说明："
     }
   }

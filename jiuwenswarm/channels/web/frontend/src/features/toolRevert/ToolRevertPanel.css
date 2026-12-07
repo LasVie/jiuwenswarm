@@ -1,4 +1,4 @@
-.tool-undo-drawer {
+.tool-revert-drawer {
   position: fixed;
   z-index: 60;
   display: flex;
@@ -11,7 +11,7 @@
   overflow: hidden;
 }
 
-.tool-undo-drawer__header {
+.tool-revert-drawer__header {
   display: flex;
   align-items: flex-start;
   gap: 4px;
@@ -19,19 +19,19 @@
   border-bottom: 1px solid var(--color-border-subtle);
 }
 
-.tool-undo-drawer__heading {
+.tool-revert-drawer__heading {
   flex: 1;
   min-width: 0;
 }
 
-.tool-undo-drawer__heading h2 {
+.tool-revert-drawer__heading h2 {
   margin: 0;
   font-size: 16px;
   font-weight: 600;
   line-height: 24px;
 }
 
-.tool-undo-drawer__root {
+.tool-revert-drawer__root {
   overflow: hidden;
   color: var(--color-text-secondary);
   font-size: 12px;
@@ -40,19 +40,19 @@
   text-overflow: ellipsis;
 }
 
-.tool-undo-drawer__notice,
-.tool-undo-drawer__error {
+.tool-revert-drawer__notice,
+.tool-revert-drawer__error {
   margin: 12px 16px 0;
   font-size: 13px;
   line-height: 20px;
   color: var(--color-text-secondary);
 }
 
-.tool-undo-drawer__error {
+.tool-revert-drawer__error {
   color: var(--color-feedback-danger);
 }
 
-.tool-undo-drawer__list {
+.tool-revert-drawer__list {
   flex: 1;
   margin: 0;
   padding: 8px 12px 16px;
@@ -60,7 +60,7 @@
   list-style: none;
 }
 
-.tool-undo-drawer__item {
+.tool-revert-drawer__item {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -69,22 +69,22 @@
   border-bottom: 1px solid var(--color-border-subtle);
 }
 
-.tool-undo-drawer__item-head {
+.tool-revert-drawer__item-head {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.tool-undo-drawer__seq {
+.tool-revert-drawer__seq {
   font-weight: 600;
 }
 
-.tool-undo-drawer__time {
+.tool-revert-drawer__time {
   color: var(--color-text-secondary);
   font-size: 12px;
 }
 
-.tool-undo-drawer__label {
+.tool-revert-drawer__label {
   display: -webkit-box;
   overflow: hidden;
   font-size: 13px;
@@ -94,24 +94,24 @@
   -webkit-box-orient: vertical;
 }
 
-.tool-undo-dialog {
+.tool-revert-dialog {
   display: flex;
   flex-direction: column;
   max-height: min(760px, calc(100vh - 32px));
 }
 
-.tool-undo-dialog__header {
+.tool-revert-dialog__header {
   padding: 20px 24px 8px;
 }
 
-.tool-undo-dialog__header h2 {
+.tool-revert-dialog__header h2 {
   margin: 0;
   font-size: 18px;
   font-weight: 600;
   line-height: 26px;
 }
 
-.tool-undo-dialog__target {
+.tool-revert-dialog__target {
   margin-top: 4px;
   color: var(--color-text-secondary);
   font-size: 13px;
@@ -119,14 +119,14 @@
   word-break: break-all;
 }
 
-.tool-undo-dialog__body {
+.tool-revert-dialog__body {
   flex: 1;
   min-height: 80px;
   padding: 8px 24px 16px;
   overflow-y: auto;
 }
 
-.tool-undo-dialog__footer {
+.tool-revert-dialog__footer {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
@@ -134,7 +134,7 @@
   border-top: 1px solid var(--color-border-subtle);
 }
 
-.tool-undo-plan {
+.tool-revert-plan {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -142,27 +142,27 @@
   line-height: 20px;
 }
 
-.tool-undo-plan__summary {
+.tool-revert-plan__summary {
   margin: 0;
 }
 
-.tool-undo-plan__muted {
+.tool-revert-plan__muted {
   margin: 0;
   color: var(--color-text-secondary);
 }
 
-.tool-undo-plan__warning {
+.tool-revert-plan__warning {
   margin: 0;
   color: var(--color-feedback-warning-text);
 }
 
-.tool-undo-plan__error {
+.tool-revert-plan__error {
   margin: 0;
   color: var(--color-feedback-danger);
   word-break: break-all;
 }
 
-.tool-undo-plan__section h3 {
+.tool-revert-plan__section h3 {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -171,24 +171,24 @@
   font-weight: 600;
 }
 
-.tool-undo-plan__count {
+.tool-revert-plan__count {
   color: var(--color-text-secondary);
   font-weight: 400;
 }
 
-.tool-undo-plan__paths,
-.tool-undo-plan__effects {
+.tool-revert-plan__paths,
+.tool-revert-plan__effects {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.tool-undo-plan__paths li {
+.tool-revert-plan__paths li {
   padding: 2px 0;
   word-break: break-all;
 }
 
-.tool-undo-plan__effects li label {
+.tool-revert-plan__effects li label {
   display: flex;
   align-items: flex-start;
   gap: 8px;
@@ -196,11 +196,11 @@
   cursor: pointer;
 }
 
-.tool-undo-plan__effects input {
+.tool-revert-plan__effects input {
   margin-top: 3px;
 }
 
-.tool-undo-plan__effect {
+.tool-revert-plan__effect {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -208,11 +208,11 @@
   min-width: 0;
 }
 
-.tool-undo-plan__effect-call {
+.tool-revert-plan__effect-call {
   word-break: break-all;
 }
 
-.tool-undo-plan__effect code {
+.tool-revert-plan__effect code {
   padding: 1px 6px;
   border-radius: 4px;
   background: var(--color-surface-muted);
@@ -220,20 +220,20 @@
   word-break: break-all;
 }
 
-.tool-undo-drawer__actions {
+.tool-revert-drawer__actions {
   display: flex;
   justify-content: flex-end;
   padding: 8px 16px 0;
 }
 
-.tool-undo-round {
+.tool-revert-round {
   margin: 8px 0;
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-lg);
   overflow: hidden;
 }
 
-.tool-undo-round__head {
+.tool-revert-round__head {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -242,7 +242,7 @@
   background: var(--color-surface-muted);
 }
 
-.tool-undo-round__query {
+.tool-revert-round__query {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -252,7 +252,7 @@
   text-overflow: ellipsis;
 }
 
-.tool-undo-op {
+.tool-revert-op {
   display: flex;
   align-items: flex-start;
   gap: 8px;
@@ -261,36 +261,36 @@
   line-height: 20px;
 }
 
-.tool-undo-op + .tool-undo-op {
+.tool-revert-op + .tool-revert-op {
   border-top: 1px solid var(--color-border-subtle);
 }
 
-.tool-undo-op--greyed {
+.tool-revert-op--greyed {
   color: var(--color-text-tertiary, var(--color-text-secondary));
 }
 
-.tool-undo-op input {
+.tool-revert-op input {
   margin-top: 3px;
 }
 
-.tool-undo-op__body {
+.tool-revert-op__body {
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
 }
 
-.tool-undo-op__title {
+.tool-revert-op__title {
   display: list-item;
   cursor: pointer;
   overflow-wrap: anywhere;
 }
 
-.tool-undo-op__title .ui-tag {
+.tool-revert-op__title .ui-tag {
   margin-inline-start: 4px;
 }
 
-.tool-undo-op__arguments {
+.tool-revert-op__arguments {
   margin: 4px 0;
   padding: 6px 8px;
   border-radius: var(--radius-md);
@@ -300,14 +300,14 @@
   overflow-wrap: anywhere;
 }
 
-.tool-undo-op__line {
+.tool-revert-op__line {
   color: var(--color-text-secondary);
   font-size: 12px;
   line-height: 18px;
   word-break: break-all;
 }
 
-.tool-undo-plan__note {
+.tool-revert-plan__note {
   margin: 0;
   padding: 8px 10px;
   border-radius: var(--radius-md, 6px);
@@ -317,13 +317,13 @@
   word-break: break-word;
 }
 
-.tool-undo-round__ops {
+.tool-revert-round__ops {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.tool-undo-plan__effects li {
+.tool-revert-plan__effects li {
   padding: 2px 0;
   word-break: break-all;
 }

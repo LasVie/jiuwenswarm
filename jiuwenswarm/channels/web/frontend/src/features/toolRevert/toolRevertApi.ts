@@ -1,6 +1,6 @@
 /**
- * 工具撤销（agent-core openjiuwen.harness.undo）的请求。后端开关：JIUWENSWARM_TOOL_UNDO=1。
- * 字段名与 openjiuwen.harness.undo.models 的 RoundView / UndoPlan / UndoResult 一致。
+ * 工具撤销（agent-core openjiuwen.harness.revert）的请求。后端开关：JIUWENSWARM_TOOL_REVERT=1。
+ * 字段名与 openjiuwen.harness.revert.models 的 RoundView / RevertPlan / RevertResult 一致。
  */
 import { webRequest } from '../../services/webClient';
 
@@ -10,13 +10,13 @@ export interface OperationView {
   tool_name: string;
   args_summary: string;
   status: string;
-  undoable: boolean;
+  revertible: boolean;
   reason: string;
-  undone_by: number | null;
-  undo_of: number[];
+  reverted_by: number | null;
+  revert_of: number[];
   initiator: 'human' | 'model' | null;
   files: string[];
-  undo: string[];
+  revert: string[];
 }
 
 export interface RoundView {
@@ -36,9 +36,9 @@ export interface RoundsResponse {
 }
 
 export type ActionKind = 'stop' | 'command' | 'remove_env' | 'restore_env' | 'write' | 'delete' | 'external';
-export type ActionOutcome = 'undone' | 'failed' | 'kept' | 'cancelled' | 'skipped';
+export type ActionOutcome = 'reverted' | 'failed' | 'kept' | 'cancelled' | 'skipped';
 
-export interface UndoAction {
+export interface RevertAction {
   action_id: string;
   op_id: number;
   kind: ActionKind;
@@ -54,12 +54,12 @@ export interface PlannedOperation {
   tool_name: string;
   args_summary: string;
   pulled_in: boolean;
-  actions: UndoAction[];
+  actions: RevertAction[];
   blockers: string[];
-  undone: boolean;
+  reverted: boolean;
 }
 
-export interface UndoPlan {
+export interface RevertPlan {
   plan_id: string;
   initiator: 'human' | 'model';
   reason: string;
@@ -68,30 +68,30 @@ export interface UndoPlan {
   changed_after: string[];
 }
 
-export interface UndoResult {
+export interface RevertResult {
   plan_id: string;
   status: 'completed' | 'partial' | string;
-  undo_op_id: number | null;
+  revert_op_id: number | null;
   operations: PlannedOperation[];
   note: string;
 }
 
 export function listRounds(sessionId: string): Promise<RoundsResponse> {
-  return webRequest<RoundsResponse>('undo.rounds', { session_id: sessionId });
+  return webRequest<RoundsResponse>('revert.rounds', { session_id: sessionId });
 }
 
-export function planUndo(sessionId: string, opIds: number[]): Promise<{ plan: UndoPlan }> {
-  return webRequest('undo.plan', { session_id: sessionId, op_ids: opIds }, { timeoutMs: 120000 });
+export function planRevert(sessionId: string, opIds: number[]): Promise<{ plan: RevertPlan }> {
+  return webRequest('revert.plan', { session_id: sessionId, op_ids: opIds }, { timeoutMs: 120000 });
 }
 
-export function applyUndo(params: {
+export function applyRevert(params: {
   sessionId: string;
   planId: string;
   includeChanged: string[];
   cancelledActions: string[];
-}): Promise<{ result: UndoResult }> {
+}): Promise<{ result: RevertResult }> {
   return webRequest(
-    'undo.apply',
+    'revert.apply',
     {
       session_id: params.sessionId,
       plan_id: params.planId,
@@ -102,6 +102,6 @@ export function applyUndo(params: {
   );
 }
 
-export function declineUndo(sessionId: string, planId: string): Promise<unknown> {
-  return webRequest('undo.decline', { session_id: sessionId, plan_id: planId });
+export function declineRevert(sessionId: string, planId: string): Promise<unknown> {
+  return webRequest('revert.decline', { session_id: sessionId, plan_id: planId });
 }
