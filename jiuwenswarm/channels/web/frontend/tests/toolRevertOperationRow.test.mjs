@@ -60,3 +60,30 @@ test('a final revert stays disabled and discloses changed files without offering
   assert.ok(!list.textContent.includes('write back'));
   assert.ok(!list.textContent.includes('再次撤销'));
 });
+
+const writeTwo = {
+  op_id: 2, round: 2, tool_name: 'bash', args_summary: 'printf two > two.txt; sleep 30',
+  status: 'intended', revertible: false, reverted_by: null, revert_of: [], initiator: null, files: [], revert: [],
+};
+
+test('an interrupted call keeps its number and tool and says its outcome is unknown', async () => {
+  await render({
+    ...writeTwo, interrupted: true,
+    reason: 'it was interrupted before its outcome was recorded; what it changed is unknown, so it cannot be reverted safely',
+  });
+  assert.equal(list.querySelector('input').disabled, true);
+  assert.match(list.querySelector('summary').textContent, /^#2 运行 printf执行中断$/);
+  const note = list.querySelector('[data-testid="tool-revert-op-note"]').textContent;
+  assert.match(note, /执行中断，改动结果未知/);
+  assert.match(note, /bash 调用/);
+  assert.match(note, /无法安全撤销/);
+  assert.ok(!list.textContent.includes('改动：'), 'no changed files are made up');
+});
+
+test('a call still running is not reported as interrupted', async () => {
+  await render({ ...writeTwo, interrupted: false, reason: 'it is still running' });
+  assert.equal(list.querySelector('input').disabled, true);
+  assert.match(list.querySelector('summary').textContent, /执行中/);
+  assert.ok(!list.textContent.includes('执行中断'));
+  assert.match(list.querySelector('[data-testid="tool-revert-op-note"]').textContent, /还在运行/);
+});
