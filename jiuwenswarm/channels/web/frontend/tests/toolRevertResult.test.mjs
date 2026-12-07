@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { afterEach, test } from 'node:test';
+import { createInstance } from 'i18next';
+import { act, createElement } from 'react';
+import { createRoot } from 'react-dom/client';
+import { I18nextProvider } from 'react-i18next';
+import { PlanBody, ResultBody } from '../node_modules/.cache/tool-revert/RevertPlanView.mjs';
+
+const translation = JSON.parse(readFileSync(new URL('../src/i18n/locales/zh.json', import.meta.url), 'utf8'));
+const i18n = createInstance();
+await i18n.init({ lng: 'zh', resources: { zh: { translation } }, interpolation: { escapeValue: false } });
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+const host = document.body.appendChild(document.createElement('div'));
+let root;
+
+async function render(element) {
+  root = createRoot(host);
+  await act(async () => root.render(createElement(I18nextProvider, { i18n }, element)));
+}
+
+afterEach(async () => { await act(async () => root.unmount()); });
+
+const text = (selector) => [...host.querySelectorAll(selector)].map((node) => node.textContent);
+const op = (fields) => ({ round: 1, tool_name: 'bash', pulled_in: false, pulled_by: null, shared: [], irreversible: false,
+  blockers: [], reverted: true, partial: false, ...fields });
+const action = (opId, kind, target, outcome, message = '') => ({
+  action_id: `${opId}:${kind}:${target}`, op_id: opId, kind, target, detail: '', outcome, message,
+});
+const report = 'mkdir -p reports && printf "id,qty\\n" > reports/report.csv';
+
+test('a created directory kept because it is not empty is not reported as deleted', async () => {
+  await render(createElement(ResultBody, { result: {
+    plan_id: 'p1', status: 'partial', revert_op_id: 2, note: '',
+    operations: [op({ op_id: 1, args_summary: report, partial: true, actions: [
+      action(1, 'delete', 'work/reports/report.csv', 'reverted'),
+      action(1, 'delete', 'work/reports', 'not_empty', 'the directory still holds things the call did not create'),
+    ] })],
+  } }));
+  assert.equal(host.querySelector('[data-testid="tool-revert-result-status"]').textContent, '部分完成');
+  assert.equal(host.querySelector('h3').textContent, '#1 bash: 部分撤销');
+  assert.deepEqual(text('[data-testid="tool-revert-result-action"]'), [
+    '已删除 work/reports/report.csv',
+    '删除 work/reports：没有执行，已保留，目录非空（里面还有不是这次调用创建的东西）',
+  ]);
+  assert.ok(!host.textContent.includes('全部完成'));
+  assert.ok(!host.textContent.includes('已删除 work/reports：') && !host.textContent.includes('已完成'));
+});
+
+test('a created directory left empty is deleted and the revert completes', async () => {
+  await render(createElement(ResultBody, { result: {
+    plan_id: 'p2', status: 'completed', revert_op_id: 2, note: '',
+    operations: [op({ op_id: 1, args_summary: report, actions: [
+      action(1, 'delete', 'work/reports/report.csv', 'reverted'),
+      action(1, 'delete', 'work/reports', 'reverted'),
+    ] })],
+  } }));
+  assert.equal(host.querySelector('[data-testid="tool-revert-result-status"]').textContent, '全部完成');
+  assert.equal(host.querySelector('h3').textContent, '#1 bash: 已撤销');
+  assert.deepEqual(text('[data-testid="tool-revert-result-action"]'), ['已删除 work/reports/report.csv', '已删除 work/reports']);
+});
+
+const outside = 'it acts outside the workspace in a way that cannot be reverted';
+const ship = op({
+  op_id: 2, round: 2, args_summary: 'printf "shipped\\n" > status.txt && curl -d order=A001 http://127.0.0.1:18998/notify',
+  pulled_in: true, pulled_by: 1, shared: ['work/status.txt'], irreversible: true, blockers: [outside], reverted: false,
+  actions: [action(2, 'write', 'work/status.txt', null)],
+});
+const pack = op({ op_id: 1, args_summary: 'printf "packing\\n" > status.txt', reverted: false,
+  actions: [action(1, 'write', 'work/status.txt', null)] });
+
+test('before confirming, a call taken along says why and that its outside effect stays', async () => {
+  await render(createElement(PlanBody, {
+    plan: { plan_id: 'p3', initiator: 'human', reason: '', selected: [1], operations: [ship, pack], changed_after: [] },
+    included: new Set(), cancelled: new Set(), onInclude: () => {}, onCancel: () => {}, disabled: false,
+  }));
+  const [second, first] = host.querySelectorAll('[data-testid="tool-revert-plan-op"]');
+  assert.equal(second.querySelector('[data-testid="tool-revert-plan-op-tag"]').textContent, '连带');
+  assert.equal(second.querySelector('[data-testid="tool-revert-plan-pulled-in"]').textContent,
+    '连带：它在 #1 之后也改了 work/status.txt，撤销 #1 必须先撤销它');
+  assert.match(second.querySelector('[data-testid="tool-revert-plan-irreversible"]').textContent,
+    /^撤不回：它在工作区外的效果.*确认后仍然有效/);
+  assert.equal(first.querySelector('[data-testid="tool-revert-plan-op-tag"]').textContent, '已选');
+  assert.equal(first.querySelector('[data-testid="tool-revert-plan-pulled-in"]'), null);
+  assert.equal(first.querySelector('[data-testid="tool-revert-plan-irreversible"]'), null);
+});
+
+test('after confirming, the call taken along is only partly reverted and its outside effect is named', async () => {
+  const done = (planned) => ({ ...planned, reverted: true, actions: planned.actions.map((a) => ({ ...a, outcome: 'reverted' })) });
+  await render(createElement(ResultBody, { result: {
+    plan_id: 'p3', status: 'partial', revert_op_id: 3, note: '',
+    operations: [{ ...done(ship), partial: true }, done(pack)],
+  } }));
+  assert.equal(host.querySelector('[data-testid="tool-revert-result-status"]').textContent, '部分完成');
+  assert.deepEqual(text('h3'), [
+    '#2 bash: 部分撤销（连带：它在 #1 之后也改了 work/status.txt）',
+    '#1 bash: 已撤销',
+  ]);
+  assert.deepEqual(text('[data-testid="tool-revert-result-left"]'), [
+    `仍然有效、撤不回：它在工作区外的效果没有撤销（${outside}）`,
+  ]);
+  assert.deepEqual(text('[data-testid="tool-revert-result-action"]'), ['已写回 work/status.txt', '已写回 work/status.txt']);
+});

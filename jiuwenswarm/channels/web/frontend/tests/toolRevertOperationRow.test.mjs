@@ -98,3 +98,15 @@ test('a package change is titled by its environment and shows which packages go 
   summary.click();
   assert.match(list.textContent, /撤销：restore the packages of \.venv: foo 1\.1 → 1\.0/);
 });
+
+test('a call whose revert left part of it in place says so', async () => {
+  await render({ ...createLog, revertible: false, reverted_by: 7, reverted_partly: true, reason: 'it was already reverted by #7' });
+  const tag = list.querySelector('summary .ui-tag');
+  assert.equal(tag.textContent, '已被 #7 部分撤销');
+  assert.ok(tag.className.includes('ui-tag--warning'));
+});
+
+test('a call reverted in full keeps the plain tag', async () => {
+  await render({ ...createLog, revertible: false, reverted_by: 7, reverted_partly: false });
+  assert.equal(list.querySelector('summary .ui-tag').textContent, '已被 #7 撤销');
+});
