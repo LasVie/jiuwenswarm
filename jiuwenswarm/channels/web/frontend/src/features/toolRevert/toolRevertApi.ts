@@ -12,6 +12,8 @@ export interface OperationView {
   status: string;
   revertible: boolean;
   reason: string;
+  /** 调用在记录结果前中断（进程退出或本轮被取消）：改动未知，不可撤销。仍在运行的调用 status 也是 intended，但这里为 false。 */
+  interrupted?: boolean;
   reverted_by: number | null;
   revert_of: number[];
   initiator: 'human' | 'model' | null;

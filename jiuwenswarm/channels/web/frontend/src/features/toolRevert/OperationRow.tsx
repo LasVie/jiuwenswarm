@@ -40,6 +40,12 @@ export function OperationRow({ op, checked, disabled, onToggle }: {
   onToggle: (checked: boolean) => void;
 }) {
   const { t } = useTranslation();
+  // A call without an outcome either still runs or was interrupted; then what it changed is unknown.
+  const running = op.status === 'intended' && !op.interrupted;
+  let note: string | null = null;
+  if (op.interrupted) note = t('toolRevert.interruptedReason', { tool: op.tool_name });
+  else if (running) note = t('toolRevert.runningReason');
+  else if (!op.revertible && !op.reverted_by && op.reason) note = t('toolRevert.reason', { reason: op.reason });
   return (
     <li className={`tool-revert-op ${op.revertible ? '' : 'tool-revert-op--greyed'}`} data-testid="tool-revert-op" data-variant={op.op_id}>
       <input
@@ -56,7 +62,9 @@ export function OperationRow({ op, checked, disabled, onToggle }: {
           <summary className="tool-revert-op__title" data-testid="tool-revert-op-summary">
             #{op.op_id} {operationTitle(op, t)}
             {op.reverted_by && <Tag variant="success">{t('toolRevert.revertedBy', { id: op.reverted_by })}</Tag>}
-            {!op.reverted_by && !op.revertible && <Tag>{t('toolRevert.cannotRevert')}</Tag>}
+            {op.interrupted && <Tag variant="warning">{t('toolRevert.interrupted')}</Tag>}
+            {running && <Tag variant="info">{t('toolRevert.running')}</Tag>}
+            {!op.reverted_by && !op.revertible && !op.interrupted && !running && <Tag>{t('toolRevert.cannotRevert')}</Tag>}
             {op.revert_of.length > 0 && (
               <Tag variant="info">{op.initiator === 'model' ? t('toolRevert.byModel') : t('toolRevert.byHuman')}</Tag>
             )}
@@ -67,7 +75,7 @@ export function OperationRow({ op, checked, disabled, onToggle }: {
           {op.files.length > 0 && <div className="tool-revert-op__line">{t('toolRevert.files', { files: op.files.join(', ') })}</div>}
           {op.revertible && op.revert.length > 0 && <div className="tool-revert-op__line">{t('toolRevert.how', { how: op.revert.join('; ') })}</div>}
         </details>
-        {!op.revertible && !op.reverted_by && op.reason && <div className="tool-revert-op__line">{t('toolRevert.reason', { reason: op.reason })}</div>}
+        {note && <div className="tool-revert-op__line" data-testid="tool-revert-op-note">{note}</div>}
       </div>
     </li>
   );
