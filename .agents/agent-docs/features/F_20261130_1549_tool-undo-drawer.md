@@ -5,7 +5,7 @@ type: F
 author: Song Haoran
 author_email: LasVie@users.noreply.github.com
 modules: ["jiuwenswarm/channels/web"]
-files: ["jiuwenswarm/channels/web/frontend/src/features/toolRevert/OperationRow.tsx", "jiuwenswarm/channels/web/frontend/src/features/toolRevert/ToolRevertPanel.tsx", "jiuwenswarm/channels/web/frontend/src/features/toolRevert/ToolRevertDrawer.tsx", "jiuwenswarm/channels/web/frontend/src/features/toolRevert/ToolRevertPanel.css", "jiuwenswarm/channels/web/frontend/tests/toolRevertOperationRow.test.mjs", "jiuwenswarm/channels/web/frontend/tests/toolRevertDrawer.test.mjs"]
+files: ["jiuwenswarm/channels/web/frontend/src/features/toolRevert/OperationRow.tsx", "jiuwenswarm/channels/web/frontend/src/features/toolRevert/toolRevertApi.ts", "jiuwenswarm/channels/web/frontend/src/i18n/locales/zh.json", "jiuwenswarm/channels/web/frontend/src/i18n/locales/en.json", "jiuwenswarm/channels/web/frontend/src/features/toolRevert/ToolRevertPanel.tsx", "jiuwenswarm/channels/web/frontend/src/features/toolRevert/ToolRevertDrawer.tsx", "jiuwenswarm/channels/web/frontend/src/features/toolRevert/ToolRevertPanel.css", "jiuwenswarm/channels/web/frontend/tests/toolRevertOperationRow.test.mjs", "jiuwenswarm/channels/web/frontend/tests/toolRevertDrawer.test.mjs"]
 designs: ["D-20261129-1937-tool-undo"]
 ---
 
@@ -24,6 +24,17 @@ designs: ["D-20261129-1937-tool-undo"]
 ## 验证
 
 `npm run test:tool-revert` 通过三个界面用例，分别覆盖展开命令与勾选的独立性、终态记录的文件详情与禁选、拖动分隔线后的面板定位与尺寸。生产构建通过。独立测试实例重启后，从页面地址取得的入口脚本与本地构建一致，经同一地址的 WebSocket 调用 `revert.rounds` 成功。该探测仅读取清单。
+
+## 结果未知的调用（2026-12-08）
+
+调用在返回前中断时（Worker 被强制停止、本轮被取消），core 现在照样列出它，并给出 `interrupted`。
+以第 2 轮的 #2 为例：bash 写了 two.txt，还没返回 Worker 就被杀了。重启后，清单显示「#2 运行 printf」和「执行中断」标签，
+下方说明「执行中断，改动结果未知：这次 bash 调用没来得及返回结果，系统不知道它改了什么，无法安全撤销」，复选框禁用，也不会被「撤销本轮」选中。
+仍在运行的调用 `status` 也是 `intended`，但 `interrupted` 为假，显示「执行中」标签和「结束后才知道它改了什么」。
+其他不可撤销的操作仍显示后端给出的原因。缺陷与根因见 agent-core `B_20261208_0104_interrupted-call-unlisted`。
+
+验证：`npm run test:tool-revert` 新增两个用例（中断行、运行中行），共 5 个通过；生产构建通过。在临时实例上强杀 Worker 后，
+用无头 Chrome 打开真实页面的撤销抽屉，显示与上面的描述一致。
 
 ## 命名
 
