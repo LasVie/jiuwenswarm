@@ -5,7 +5,7 @@ type: F
 author: Song Haoran
 author_email: LasVie@users.noreply.github.com
 modules: ["jiuwenswarm/channels/web"]
-files: ["jiuwenswarm/channels/web/frontend/src/features/toolRevert/OperationRow.tsx", "jiuwenswarm/channels/web/frontend/src/features/toolRevert/toolRevertApi.ts", "jiuwenswarm/channels/web/frontend/src/i18n/locales/zh.json", "jiuwenswarm/channels/web/frontend/src/i18n/locales/en.json", "jiuwenswarm/channels/web/frontend/src/features/toolRevert/ToolRevertPanel.tsx", "jiuwenswarm/channels/web/frontend/src/features/toolRevert/ToolRevertDrawer.tsx", "jiuwenswarm/channels/web/frontend/src/features/toolRevert/ToolRevertPanel.css", "jiuwenswarm/channels/web/frontend/tests/toolRevertOperationRow.test.mjs", "jiuwenswarm/channels/web/frontend/tests/toolRevertDrawer.test.mjs"]
+files: ["jiuwenswarm/channels/web/frontend/src/features/toolRevert/OperationRow.tsx", "jiuwenswarm/channels/web/frontend/src/features/toolRevert/toolRevertApi.ts", "jiuwenswarm/channels/web/frontend/src/i18n/locales/zh.json", "jiuwenswarm/channels/web/frontend/src/i18n/locales/en.json", "jiuwenswarm/channels/web/frontend/src/features/toolRevert/ToolRevertPanel.tsx", "jiuwenswarm/channels/web/frontend/src/features/toolRevert/ToolRevertDrawer.tsx", "jiuwenswarm/channels/web/frontend/src/features/toolRevert/ToolRevertPanel.css", "jiuwenswarm/channels/web/frontend/tests/toolRevertOperationRow.test.mjs", "jiuwenswarm/channels/web/frontend/tests/toolRevertDrawer.test.mjs", "jiuwenswarm/channels/web/frontend/src/features/toolRevert/RevertPlanView.tsx", "jiuwenswarm/channels/web/frontend/tests/toolRevertResult.test.mjs", "jiuwenswarm/channels/web/frontend/package.json"]
 designs: ["D-20261129-1937-tool-undo"]
 ---
 
@@ -48,6 +48,26 @@ agent-core 修复了"撤销一次包升级，卸载了之后独立安装的包"�
 
 验证：`npm run test:tool-revert` 新增一个用例（依赖包行的标题与展开内容），共 6 个通过；生产构建通过。
 在临时实例上用无头 Chrome 操作真实页面：只勾 #2 时确认单如上，执行后 `pip list` 为 foo 1.0、bar 2.0；再单独撤 #4，bar 被卸载，foo 仍是 1.0。
+
+## 撤销留下一部分时如实显示（2026-12-08）
+
+agent-core 修复了"撤销结果把留下的部分算作完成"（`B_20261208_0220_revert-result-counts-kept-parts-done`）。
+core 现在给出三样新东西：动作结果 `not_empty`（调用新建的目录里还有别的东西，目录保留）；被连带操作的 `pulled_by`、`shared`、`irreversible`；
+执行后操作的 `partial`，以及清单里的 `reverted_partly`。看板据此调整：
+
+- 确认单：每项标「已选」或「连带」。连带项写原因，例如人只勾 #1、#2 后来也改了 `work/status.txt` 时，显示
+  「连带：它在 #1 之后也改了 work/status.txt，撤销 #1 必须先撤销它」。#2 在工作区外有撤不回的效果（例如已发出的通知）时，
+  再显示「撤不回：它在工作区外的效果（如已发出的通知、请求）确认后仍然有效，撤销只恢复它在工作区里的改动」。
+- 结果弹窗：操作状态分「已撤销」「部分撤销」「未完全撤销」，连带项在状态后写原因。做了的动作写成「已删除 `work/reports/report.csv`」；
+  没做的动作写清是哪个动作、为什么，例如「删除 `work/reports`：没有执行，已保留，目录非空（里面还有不是这次调用创建的东西）」。
+  有撤不回效果的操作另起一行「仍然有效、撤不回：它在工作区外的效果没有撤销（原因）」。整单只在 core 返回 `completed` 时显示「全部完成」。
+- 清单：部分撤销的操作标黄色「已被 #N 部分撤销」，完全撤销的仍是「已被 #N 撤销」。
+
+确认单和结果弹窗的正文从 `ToolRevertPanel.tsx` 移到 `RevertPlanView.tsx`，界面测试可以单独渲染它们。
+
+验证：`npm run test:tool-revert` 新增 6 个用例（结果弹窗的非空目录与空目录对照、连带项的确认单与结果、清单的部分撤销标签），共 12 个通过；
+`node --test tests/i18nLocales.test.mjs` 通过；生产构建通过。在临时实例上用无头 Chrome 操作真实页面，确认单与结果弹窗的文字如上；
+具体回执与模型收到的说明见上面的 B 记录。
 
 ## 命名
 
