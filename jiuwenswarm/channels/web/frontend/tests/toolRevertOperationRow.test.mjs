@@ -5,7 +5,7 @@ import { createInstance } from 'i18next';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { I18nextProvider } from 'react-i18next';
-import { OperationRow } from '../node_modules/.cache/tool-undo/OperationRow.mjs';
+import { OperationRow } from '../node_modules/.cache/tool-revert/OperationRow.mjs';
 
 const translation = JSON.parse(readFileSync(new URL('../src/i18n/locales/zh.json', import.meta.url), 'utf8'));
 const i18n = createInstance();
@@ -25,8 +25,8 @@ afterEach(async () => { await act(async () => root.unmount()); });
 const logPath = 'work/logs.log';
 const createLog = {
   op_id: 3, round: 2, tool_name: 'bash', args_summary: 'python check_install.py',
-  status: 'succeeded', undoable: true, reason: '', undone_by: null, undo_of: [], initiator: null,
-  files: [logPath], undo: [`delete ${logPath}`],
+  status: 'succeeded', revertible: true, reason: '', reverted_by: null, revert_of: [], initiator: null,
+  files: [logPath], revert: [`delete ${logPath}`],
 };
 
 test('the collapsed row describes the change; expanding shows the command without selecting it', async () => {
@@ -45,11 +45,11 @@ test('the collapsed row describes the change; expanding shows the command withou
   assert.deepEqual(selections, [true]);
 });
 
-test('a final undo stays disabled and discloses changed files without offering a reverse action', async () => {
-  const reason = 'it is an undo; an undo cannot be undone';
+test('a final revert stays disabled and discloses changed files without offering a reverse action', async () => {
+  const reason = 'it is a revert; a revert cannot be reverted';
   await render({
-    ...createLog, op_id: 6, tool_name: 'undo', args_summary: '#3', undo_of: [3], initiator: 'human',
-    undoable: false, reason, undo: [`write back ${logPath}`],
+    ...createLog, op_id: 6, tool_name: 'revert', args_summary: '#3', revert_of: [3], initiator: 'human',
+    revertible: false, reason, revert: [`write back ${logPath}`],
   });
   assert.equal(list.querySelector('input').disabled, true);
   assert.ok(list.textContent.includes(reason));

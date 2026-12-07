@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ToolUndoDrawer } from '../node_modules/.cache/tool-undo/ToolUndoDrawer.mjs';
+import { ToolRevertDrawer } from '../node_modules/.cache/tool-revert/ToolRevertDrawer.mjs';
 
 test('the drawer follows the trigger inside the chat column when its split is resized', async (t) => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -29,8 +29,8 @@ test('the drawer follows the trigger inside the chat column when its split is re
 
   header.getBoundingClientRect = () => ({ left: 140, right: 820 });
   button.getBoundingClientRect = () => ({ right: 672, bottom: 86 });
-  await act(async () => root.render(createElement(ToolUndoDrawer, { triggerRef: { current: button }, label: 'Undo' })));
-  const panel = document.querySelector('[data-testid="tool-undo-drawer"]');
+  await act(async () => root.render(createElement(ToolRevertDrawer, { triggerRef: { current: button }, label: 'Revert' })));
+  const panel = document.querySelector('[data-testid="tool-revert-drawer"]');
   assert.equal(panel.style.top, '94px');
   assert.equal(panel.style.left, '292px');
   assert.equal(panel.style.width, '380px');
