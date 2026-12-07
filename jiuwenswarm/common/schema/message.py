@@ -116,11 +116,11 @@ class ReqMethod(Enum):
     SESSION_RESTORE_FILES = "session.restore_files"
     HISTORY_LIST_TURNS = "history.list_turns"
     HISTORY_APPEND_RECORD = "history.append_record"
-    # Tool undo of a web session (agent-core harness.undo, JIUWENSWARM_TOOL_UNDO=1).
-    UNDO_ROUNDS = "undo.rounds"
-    UNDO_PLAN = "undo.plan"
-    UNDO_APPLY = "undo.apply"
-    UNDO_DECLINE = "undo.decline"
+    # Tool revert of a web session (agent-core harness.revert, JIUWENSWARM_TOOL_REVERT=1).
+    REVERT_ROUNDS = "revert.rounds"
+    REVERT_PLAN = "revert.plan"
+    REVERT_APPLY = "revert.apply"
+    REVERT_DECLINE = "revert.decline"
     TEAM_TEMPLATES_LIST = "team.templates.list"
     TEAM_BINDINGS_LIST = "team.bindings.list"
     TEAM_BINDING_CREATE = "team.binding.create"

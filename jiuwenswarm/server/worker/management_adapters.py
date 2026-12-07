@@ -126,15 +126,15 @@ _PROVIDERS = {
             }
         ),
     ),
-    "tool_undo": (
-        "jiuwenswarm.server.runtime.gateway_adapter.tool_undo_adapter",
-        "ToolUndoAdapter",
+    "tool_revert": (
+        "jiuwenswarm.server.runtime.gateway_adapter.tool_revert_adapter",
+        "ToolRevertAdapter",
         frozenset(
             {
-                ReqMethod.UNDO_ROUNDS.value,
-                ReqMethod.UNDO_PLAN.value,
-                ReqMethod.UNDO_APPLY.value,
-                ReqMethod.UNDO_DECLINE.value,
+                ReqMethod.REVERT_ROUNDS.value,
+                ReqMethod.REVERT_PLAN.value,
+                ReqMethod.REVERT_APPLY.value,
+                ReqMethod.REVERT_DECLINE.value,
             }
         ),
     ),

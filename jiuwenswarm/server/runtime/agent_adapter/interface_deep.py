@@ -15037,11 +15037,11 @@ class JiuWenSwarmDeepAdapter:
         )
         stage_timer.mark("cwd_seed")
         if bind_request and self._is_session_scoped_adapter:
-            # Tool undo (JIUWENSWARM_TOOL_UNDO=1) records what tools change in the directory this round works in.
-            from jiuwenswarm.server.runtime import tool_undo_runtime
+            # Tool revert (JIUWENSWARM_TOOL_REVERT=1) records what tools change in the directory this round works in.
+            from jiuwenswarm.server.runtime import tool_revert_runtime
 
-            await tool_undo_runtime.attach(self._instance, runtime_config.session_id, task_workspace)
-            stage_timer.mark("tool_undo")
+            await tool_revert_runtime.attach(self._instance, runtime_config.session_id, task_workspace)
+            stage_timer.mark("tool_revert")
 
         a4p_config_base = (
             self._config_base_cache

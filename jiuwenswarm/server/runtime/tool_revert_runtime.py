@@ -1,22 +1,22 @@
 # Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
 
-"""Tool undo for web sessions (agent-core ``openjiuwen.harness.undo``).
+"""Tool revert for web sessions (agent-core ``openjiuwen.harness.revert``).
 
-Off unless ``JIUWENSWARM_TOOL_UNDO=1``. Each session gets its own
-``UndoManager``, which records what every tool call changes in the directory
+Off unless ``JIUWENSWARM_TOOL_REVERT=1``. Each session gets its own
+``RevertManager``, which records what every tool call changes in the directory
 the session works in: its project, or its projectless task directory. Its rails
 are attached before a round runs, once that directory is known; the agent's own
 data workspace is not recorded.
 
 The chat is never rolled back. Between rounds a person picks operations from
-the session's undo list and confirms the plan (``undo.*`` requests). The model
-can ask with its ``undo_operations`` tool, which pauses on the chat's confirm
-card. What was undone reaches the model as a note at the next round.
+the session's revert list and confirms the plan (``revert.*`` requests). The model
+can ask with its ``revert_operations`` tool, which pauses on the chat's confirm
+card. What was reverted reaches the model as a note at the next round.
 
 Limits of this adaptation:
     * One session per directory: a second session on the same directory runs
-      without undo.
-    * A session whose directory changes keeps its list but cannot undo any more.
+      without revert.
+    * A session whose directory changes keeps its list but cannot revert any more.
     * The list is found through the live session; after a restart, send a
       message first.
 """
@@ -32,23 +32,23 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
-ENV_FLAG = "JIUWENSWARM_TOOL_UNDO"
+ENV_FLAG = "JIUWENSWARM_TOOL_REVERT"
 
 
-def tool_undo_enabled() -> bool:
+def tool_revert_enabled() -> bool:
     return os.getenv(ENV_FLAG, "").strip().lower() in ("1", "true", "yes", "on")
 
 
 @dataclass
-class SessionUndo:
-    """Tool undo state of one swarm session in this process."""
+class SessionRevert:
+    """Tool revert state of one swarm session in this process."""
 
     session_id: str
     root: Path
     manager: Any = None
-    """``UndoManager``, or ``None`` when undo is off for this session."""
+    """``RevertManager``, or ``None`` when revert is off for this session."""
     unavailable: str = ""
-    """Why this session cannot undo; empty when it can."""
+    """Why this session cannot revert; empty when it can."""
     record_session_id: str = ""
     """The id the records are stored under (the DeepAgent session's), taken from the manager's events."""
     agent_ref: Any = field(default=None, repr=False)
@@ -70,14 +70,14 @@ class SessionUndo:
         return self.session_id
 
 
-_SESSIONS: dict[str, SessionUndo] = {}
+_SESSIONS: dict[str, SessionRevert] = {}
 _KV_STORE: Any = None
 
 
 def storage_dir() -> Path:
     from jiuwenswarm.common.utils import get_user_workspace_dir
 
-    return get_user_workspace_dir() / "tool-undo"
+    return get_user_workspace_dir() / "tool-revert"
 
 
 def _kv_store() -> Any:
@@ -89,51 +89,51 @@ def _kv_store() -> Any:
 
         directory = storage_dir()
         directory.mkdir(parents=True, exist_ok=True)
-        _KV_STORE = DbBasedKVStore(create_async_engine(f"sqlite+aiosqlite:///{directory / 'undo.db'}"))
+        _KV_STORE = DbBasedKVStore(create_async_engine(f"sqlite+aiosqlite:///{directory / 'revert.db'}"))
     return _KV_STORE
 
 
-def get_session(session_id: str) -> SessionUndo | None:
+def get_session(session_id: str) -> SessionRevert | None:
     return _SESSIONS.get(str(session_id or "").strip())
 
 
-def _listener(entry: SessionUndo):
+def _listener(entry: SessionRevert):
     def on_event(event: Any) -> None:
         if getattr(event, "session_id", ""):
             entry.record_session_id = event.session_id
         kind = getattr(getattr(event, "kind", None), "value", "")
         if kind == "unavailable" and not entry.unavailable:
-            entry.unavailable = str(getattr(event, "detail", "") or "undo is off for this session")
-        logger.info("[tool_undo] %s session=%s round=%s %s", kind, entry.session_id,
+            entry.unavailable = str(getattr(event, "detail", "") or "revert is off for this session")
+        logger.info("[tool_revert] %s session=%s round=%s %s", kind, entry.session_id,
                     getattr(event, "round", None), getattr(event, "detail", "") or "")
 
     return on_event
 
 
-def _new_manager(entry: SessionUndo) -> Any:
-    from openjiuwen.harness.undo import UndoManager
+def _new_manager(entry: SessionRevert) -> Any:
+    from openjiuwen.harness.revert import RevertManager
 
-    return UndoManager(
+    return RevertManager(
         kv_store=_kv_store(), storage_dir=storage_dir(), workspace_root=entry.root, on_event=_listener(entry),
     )
 
 
 async def attach(deep_agent: Any, session_id: str | None, root: str | Path | None) -> None:
-    """Make sure the session's undo rails are on ``deep_agent`` before a round runs.
+    """Make sure the session's revert rails are on ``deep_agent`` before a round runs.
 
-    ``root`` is the round's working directory. Errors only turn undo off for the
+    ``root`` is the round's working directory. Errors only turn revert off for the
     session; they never stop the round.
     """
     sid = str(session_id or "").strip()
-    if not tool_undo_enabled() or deep_agent is None or not sid or not root:
+    if not tool_revert_enabled() or deep_agent is None or not sid or not root:
         return
     try:
         await _attach(deep_agent, sid, Path(root).expanduser().resolve())
-    except Exception as exc:  # noqa: BLE001 - undo is optional
-        logger.warning("[tool_undo] cannot attach session %s: %s", sid, exc, exc_info=True)
+    except Exception as exc:  # noqa: BLE001 - revert is optional
+        logger.warning("[tool_revert] cannot attach session %s: %s", sid, exc, exc_info=True)
         entry = _SESSIONS.get(sid)
         if entry is not None and not entry.unavailable:
-            entry.unavailable = f"undo failed to start: {exc}"
+            entry.unavailable = f"revert failed to start: {exc}"
 
 
 async def _attach(deep_agent: Any, sid: str, root: Path) -> None:
@@ -144,9 +144,9 @@ async def _attach(deep_agent: Any, sid: str, root: Path) -> None:
             None,
         )
         if holder is not None:
-            _SESSIONS[sid] = SessionUndo(sid, root, unavailable=f"session {holder.session_id} already records {root}")
+            _SESSIONS[sid] = SessionRevert(sid, root, unavailable=f"session {holder.session_id} already records {root}")
             return
-        entry = SessionUndo(sid, root)
+        entry = SessionRevert(sid, root)
         manager = _new_manager(entry)
         try:
             manager.check_workspace(root)
@@ -156,13 +156,13 @@ async def _attach(deep_agent: Any, sid: str, root: Path) -> None:
             return
         entry.manager = manager
         _SESSIONS[sid] = entry
-        logger.info("[tool_undo] session %s records %s", sid, root)
+        logger.info("[tool_revert] session %s records %s", sid, root)
     elif entry.manager is None:
         return
     elif entry.root != root:
         if not entry.unavailable:
             entry.unavailable = f"the working directory changed from {entry.root} to {root}"
-            logger.warning("[tool_undo] session %s: %s; undo is off", sid, entry.unavailable)
+            logger.warning("[tool_revert] session %s: %s; revert is off", sid, entry.unavailable)
         return
 
     current = entry.agent_ref() if entry.agent_ref is not None else None
