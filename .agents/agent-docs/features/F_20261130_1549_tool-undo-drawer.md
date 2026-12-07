@@ -36,6 +36,19 @@ designs: ["D-20261129-1937-tool-undo"]
 验证：`npm run test:tool-revert` 新增两个用例（中断行、运行中行），共 5 个通过；生产构建通过。在临时实例上强杀 Worker 后，
 用无头 Chrome 打开真实页面的撤销抽屉，显示与上面的描述一致。
 
+## 依赖包撤销写明逐包变化（2026-12-08）
+
+agent-core 修复了"撤销一次包升级，卸载了之后独立安装的包"（`B_20261208_0123_package-revert-removes-later-install`）。
+修复后，虚拟环境和 npm 项目只装回或卸载这次调用改过的包。看板随之调整两处：
+
+- 确认单：恢复依赖的动作在环境名后显示后端给的 `detail`。例如只撤升级 foo 的 #2 时显示「恢复依赖 `work/.venv` foo 1.1 → 1.0」，
+  撤安装 bar 的 #4 时显示「恢复依赖 `work/.venv` uninstall bar 2.0」。动作带 `data-testid="tool-revert-plan-action"`。
+- 清单标题：后端的撤销摘要变成 `restore the packages of .venv: foo 1.1 → 1.0`。标题只取冒号前的环境名，仍显示「#2 变更 .venv 中的依赖包」；
+  展开后可以看到完整摘要。
+
+验证：`npm run test:tool-revert` 新增一个用例（依赖包行的标题与展开内容），共 6 个通过；生产构建通过。
+在临时实例上用无头 Chrome 操作真实页面：只勾 #2 时确认单如上，执行后 `pip list` 为 foo 1.0、bar 2.0；再单独撤 #4，bar 被卸载，foo 仍是 1.0。
+
 ## 命名
 
 2026-12-07 起，功能在代码中由 undo 改名为 revert（含义同 `git revert`：任选操作反转效果，新记一条，历史不改写）：
