@@ -9,20 +9,39 @@ from jiuwenswarm.server.runtime import tool_revert_runtime as runtime
 from jiuwenswarm.server.runtime.gateway_adapter.tool_revert_adapter import ToolRevertAdapter
 
 
+class _Abilities:
+    def __init__(self):
+        self.cards: dict = {}
+
+    def add_ability(self, card, tool):
+        self.cards[card.name] = card
+
+    def get(self, name):
+        return self.cards.get(name)
+
+    def remove_ability(self, name):
+        self.cards.pop(name, None)
+
+
 class _Agent:
-    """Stands in for the session's DeepAgent; the runtime holds it weakly."""
+    """Stands in for the session's DeepAgent: it initializes the rails it takes, as DeepAgent does."""
 
     loop_session = None
+    deep_config = None
+    react_agent = None
 
-    def __init__(self):
-        self.rails: list = []
+    def __init__(self, *rails):
+        self.rails: list = list(rails)
+        self.ability_manager = _Abilities()
 
     async def register_rail(self, rail):
+        rail.init(self)
         self.rails.append(rail)
         return self
 
     async def unregister_rail(self, rail):
         self.rails.remove(rail)
+        rail.uninit(self)
         return self
 
     def configured_rails(self):
@@ -74,27 +93,64 @@ async def test_a_models_revert_is_confirmed_in_the_language_the_page_is_set_to(r
 
 
 @pytest.mark.asyncio
-async def test_a_rebuilt_agent_gets_a_new_manager(revert_on):
+async def test_a_rebuilt_agent_takes_the_sessions_rails(revert_on):
     old, new = _Agent(), _Agent()
     await runtime.attach(old, "s1", revert_on / "work")
-    first = runtime.get_session("s1").manager
+    manager = runtime.get_session("s1").manager
 
     await runtime.attach(new, "s1", revert_on / "work")
-    second = runtime.get_session("s1").manager
-    assert second is not first
-    assert old.rails == [] and new.rails == second.rails()
+    assert runtime.get_session("s1").manager is manager, "one manager per session: its records continue"
+    assert old.rails == [] and new.rails == manager.rails()
+
+
+class _Session:
+    def __init__(self, session_id: str):
+        self.session_id = session_id
+
+    def get_session_id(self) -> str:
+        return self.session_id
 
 
 @pytest.mark.asyncio
-async def test_one_session_per_directory_and_no_revert_after_the_directory_changes(revert_on):
-    await runtime.attach(_Agent(), "s1", revert_on / "work")
-    other = _Agent()
-    await runtime.attach(other, "s2", revert_on / "work")
-    assert other.rails == []
-    assert "session s1 already records" in runtime.get_session("s2").unavailable
+async def test_a_second_session_on_the_directory_says_why_it_records_nothing(revert_on):
+    work = revert_on / "work"
+    work.mkdir()
+    for sid in ("s1", "s2"):
+        agent = _Agent()
+        await runtime.attach(agent, sid, work)
+        manager = runtime.get_session(sid).manager
+        manager.bind_workspace(work, sandboxed=False)  # As DeepAgent does when it takes the rails.
+        await manager.begin_round(_Session(sid), agent)
+        await manager.end_round(_Session(sid))
+    assert not runtime.get_session("s1").unavailable
+    assert runtime.get_session("s2").unavailable == "session s1 already has revert on in this workspace"
 
+
+@pytest.mark.asyncio
+async def test_no_revert_after_the_directory_changes(revert_on):
+    await runtime.attach(_Agent(), "s1", revert_on / "work")
     await runtime.attach(_Agent(), "s1", revert_on / "elsewhere")
     assert "working directory changed" in runtime.get_session("s1").unavailable
+
+
+@pytest.mark.asyncio
+async def test_a_revert_command_meets_the_deny_rules_auto_permission_mode_wraps(revert_on):
+    from openjiuwen.harness.rails.security.tool_security_rail import PermissionInterruptRail
+
+    from jiuwenswarm.agents.harness.common.rails.permissions.auto_permission_rail import (
+        AutoPermissionInterruptRail,
+    )
+
+    rules = {"enabled": True, "defaults": {"*": "allow"}, "tools": {},
+             "rules": [{"id": "no_rm", "tools": ["bash"], "pattern": "rm -r *", "action": "deny"}]}
+    auto = AutoPermissionInterruptRail(base_rail=PermissionInterruptRail(config=rules),
+                                       permission_config={"mode": "auto"}, workspace_root=revert_on)
+    await runtime.attach(_Agent(auto), "s1", revert_on / "work")
+    manager = runtime.get_session("s1").manager
+    # The check a revert's reverse command passes before it runs unattended.
+    assert manager._blocked_command("rm -r cache") == (
+        "the command is denied by the permission policy (tiered_policy:rules:deny:rules[no_rm])")
+    assert manager._blocked_command("ls cache") is None
 
 
 @pytest.mark.asyncio
