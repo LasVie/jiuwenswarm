@@ -116,3 +116,12 @@ agent-core 修复了四个问题，记录在 core 的 `B_20261208_1017` 至 `B_2
 模型申请撤销时，确认卡按网页设置的语言出文本。`tool_revert_runtime._new_manager` 把读取网页语言的函数作为 `display_language` 传给 core，
 每次弹卡时读取。例：网页切到中文后，确认卡写「删除定时任务 inventory-control」，按钮是「同意撤销」；模型收到的撤销说明仍按 Agent 语言。
 契约见 agent-core S_20「模型工具」。
+
+### 2026-12-08 会话接线交给 core
+
+撤销留在 agent-core（其设计 D-14），swarm 只做接线。
+- 每轮开始前，`tool_revert_runtime.attach` 只做这些：检查开关；为会话建管理器（存储位置、页面语言、撤销命令检查）；工作目录变了就关掉撤销；然后调 core 的 `RevertManager.attach`。
+- 由 core 处理的：热重载后重挂 rail、agent 重建后把 rail 搬过去、同一目录只让一个会话记录。agent 重建后不再换新管理器。
+- 自动权限模式：`_auto_permission_check` 作为 `command_check` 传给 core，按被包住的权限 rail 的 deny 规则检查撤销命令。
+  例：deny 规则匹配 `rm -r *` 时，撤销命令 `rm -r cache` 不执行，撤销结果"部分完成"并写明原因。修复记录见 agent-core `B_20261208_1611_reverse-command-skips-wrapped-permission-rules`。
+- 验证：`tests/unit_tests/test_tool_revert_runtime.py` 11 项通过；新增的三项（重建后搬 rail、同目录第二个会话显示原因、自动权限模式的 deny 规则）在旧代码上失败。
