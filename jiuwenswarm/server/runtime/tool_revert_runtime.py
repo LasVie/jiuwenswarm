@@ -15,7 +15,7 @@ card. What was reverted reaches the model as a note at the next round.
 
 Limits of this adaptation:
     * One session per directory: a second session on the same directory runs
-      without revert.
+      without revert (the core's workspace lock).
     * A session whose directory changes keeps its list but cannot revert any more.
     * The list is found through the live session; after a restart, send a
       message first.
@@ -25,8 +25,7 @@ from __future__ import annotations
 
 import logging
 import os
-import weakref
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -51,14 +50,12 @@ class SessionRevert:
     """Why this session cannot revert; empty when it can."""
     record_session_id: str = ""
     """The id the records are stored under (the DeepAgent session's), taken from the manager's events."""
-    agent_ref: Any = field(default=None, repr=False)
-    """Weak reference to the DeepAgent the manager's rails are registered on."""
 
     def records_id(self) -> str:
         """The id to list and plan with: the recorded one, else the agent's loop session, else the swarm id."""
         if self.record_session_id:
             return self.record_session_id
-        agent = self.agent_ref() if self.agent_ref is not None else None
+        agent = self.manager.rail().deep_agent if self.manager is not None else None
         loop_session = getattr(agent, "loop_session", None) if agent is not None else None
         if loop_session is not None:
             try:
@@ -118,12 +115,30 @@ def _interface_language() -> str | None:
     return to_runtime_language(resolve_preferred_language())
 
 
+def _auto_permission_check(deep_agent: Any, command: str) -> str | None:
+    """The deny rules of a permission rail that auto mode wraps, where the core's own check does not look."""
+    from openjiuwen.harness.rails.security.tool_security_rail import PermissionInterruptRail
+    from openjiuwen.harness.security.permission_engine.models import PermissionLevel
+
+    from jiuwenswarm.agents.harness.common.rails.permissions.auto_permission_rail import AutoPermissionInterruptRail
+
+    for rail in deep_agent.configured_rails():
+        base = rail.base_rail if isinstance(rail, AutoPermissionInterruptRail) else None
+        engine = base.engine if isinstance(base, PermissionInterruptRail) else None
+        if engine is not None:
+            level, rule = engine.evaluate_global_policy_directly("bash", {"command": command})
+            if level == PermissionLevel.DENY:
+                return f"the command is denied by the permission policy ({rule})"
+    return None
+
+
 def _new_manager(entry: SessionRevert) -> Any:
     from openjiuwen.harness.revert import RevertManager
 
     return RevertManager(
         kv_store=_kv_store(), storage_dir=storage_dir(), workspace_root=entry.root, on_event=_listener(entry),
         display_language=_interface_language,  # A model's revert is confirmed on the page, in its language.
+        command_check=_auto_permission_check,
     )
 
 
@@ -148,23 +163,15 @@ async def attach(deep_agent: Any, session_id: str | None, root: str | Path | Non
 async def _attach(deep_agent: Any, sid: str, root: Path) -> None:
     entry = _SESSIONS.get(sid)
     if entry is None:
-        holder = next(
-            (s for s in _SESSIONS.values() if s.root == root and s.manager is not None and not s.unavailable),
-            None,
-        )
-        if holder is not None:
-            _SESSIONS[sid] = SessionRevert(sid, root, unavailable=f"session {holder.session_id} already records {root}")
-            return
         entry = SessionRevert(sid, root)
+        _SESSIONS[sid] = entry
         manager = _new_manager(entry)
         try:
             manager.check_workspace(root)
         except Exception as exc:  # noqa: BLE001 - storage inside the directory
             entry.unavailable = str(exc)
-            _SESSIONS[sid] = entry
             return
         entry.manager = manager
-        _SESSIONS[sid] = entry
         logger.info("[tool_revert] session %s records %s", sid, root)
     elif entry.manager is None:
         return
@@ -173,23 +180,8 @@ async def _attach(deep_agent: Any, sid: str, root: Path) -> None:
             entry.unavailable = f"the working directory changed from {entry.root} to {root}"
             logger.warning("[tool_revert] session %s: %s; revert is off", sid, entry.unavailable)
         return
-
-    current = entry.agent_ref() if entry.agent_ref is not None else None
-    if current is deep_agent:
-        configured = getattr(deep_agent, "configured_rails", None)
-        if not callable(configured) or entry.manager.rails()[0] in configured():
-            return
-        # A hot reload dropped the rails: register them again.
-    elif current is not None or entry.agent_ref is not None:
-        # A rebuilt agent: take the rails off the old one, and start a manager that knows only the new one.
-        if current is not None:
-            for rail in entry.manager.rails():
-                await current.unregister_rail(rail)
-        entry.manager.release_session(entry.records_id())
-        entry.manager = _new_manager(entry)
-    for rail in entry.manager.rails():
-        await deep_agent.register_rail(rail)
-    entry.agent_ref = weakref.ref(deep_agent)
+    # The core keeps the rails on the session's agent: after a hot reload, and on a rebuilt agent.
+    await entry.manager.attach(deep_agent)
 
 
 def model_view(model: Any) -> dict[str, Any]:
