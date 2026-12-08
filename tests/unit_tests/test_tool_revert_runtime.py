@@ -197,7 +197,7 @@ class _Manager:
         raise ValueError("operation 9 is not in this session")
 
     async def apply_revert(self, approval):
-        self.calls.append(("apply", approval.plan_id, approval.include_changed, approval.cancelled_actions))
+        self.calls.append(("apply", approval.plan_id, approval.cancelled_actions))
         from openjiuwen.harness.revert.models import RevertResult, RevertStatus
 
         return RevertResult(plan_id=approval.plan_id, session_id="agent-s1", status=RevertStatus.COMPLETED, note="done")
@@ -217,13 +217,11 @@ async def test_requests_reach_the_manager_under_the_recorded_session_id(revert_o
     assert not refused.ok and refused.payload["code"] == "REVERT_REFUSED"
     assert "operation 9" in refused.payload["error"]
 
-    applied = await adapter.handle(_request(
+    applied = await adapter.handle(_request(  # A page from before the change may still send include_changed.
         ReqMethod.REVERT_APPLY, session_id="s1", plan_id="p1", include_changed=["a.txt"], cancelled_actions=["3:0"],
     ))
     assert applied.ok and applied.payload["result"]["note"] == "done"
-    assert manager.calls == [
-        ("list", "agent-s1"), ("plan", "agent-s1", [9]), ("apply", "p1", ["a.txt"], ["3:0"]),
-    ]
+    assert manager.calls == [("list", "agent-s1"), ("plan", "agent-s1", [9]), ("apply", "p1", ["3:0"])]
 
 
 def test_the_list_shows_what_the_person_typed_not_the_envelope():

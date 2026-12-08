@@ -111,10 +111,9 @@ test('a call reverted in full keeps the plain tag', async () => {
   assert.equal(list.querySelector('summary .ui-tag').textContent, '已被 #7 撤销');
 });
 
-test('a file written outside the workspace that could not be read back is titled by its path and disabled with why', async () => {
+test('a file outside the workspace that was not backed up is titled by its path and disabled with why', async () => {
   const path = '/tmp/outside/b.txt';
-  const reason = `the call created ${path}, but its state after the call could not be recorded (larger than 32 bytes), `
-    + 'so it cannot be checked or put back safely; it is left as it is';
+  const reason = `${path} was not backed up: larger than 32 bytes`;
   await render({
     op_id: 2, round: 3, tool_name: 'write_file', args_summary: path, status: 'succeeded', revertible: false, reason,
     reverted_by: null, revert_of: [], initiator: null, files: [], revert: [],

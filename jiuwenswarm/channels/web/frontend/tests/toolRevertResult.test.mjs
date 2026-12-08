@@ -24,27 +24,37 @@ afterEach(async () => { await act(async () => root.unmount()); });
 const text = (selector) => [...host.querySelectorAll(selector)].map((node) => node.textContent);
 const op = (fields) => ({ round: 1, tool_name: 'bash', pulled_in: false, pulled_by: null, shared: [], irreversible: false,
   blockers: [], reverted: true, partial: false, ...fields });
-const action = (opId, kind, target, outcome, message = '') => ({
-  action_id: `${opId}:${kind}:${target}`, op_id: opId, kind, target, detail: '', outcome, message,
+const action = (opId, kind, target, outcome, message = '', overwrites = {}) => ({
+  action_id: `${opId}:${kind}:${target}`, op_id: opId, kind, target, detail: '', overwrites, outcome, message,
 });
 const report = 'mkdir -p reports && printf "id,qty\\n" > reports/report.csv';
 
-test('a created directory kept because it is not empty is not reported as deleted', async () => {
+test('a created directory is deleted whole and the result names what someone added in it', async () => {
   await render(createElement(ResultBody, { result: {
-    plan_id: 'p1', status: 'partial', revert_op_id: 2, note: '',
+    plan_id: 'p1', status: 'completed', revert_op_id: 2, note: '',
+    operations: [op({ op_id: 1, args_summary: report, actions: [
+      action(1, 'delete', 'work/reports/report.csv', 'reverted', '', { 'work/reports/report.csv': 'changed' }),
+      action(1, 'delete', 'work/reports', 'reverted', '', { 'work/reports/personal.txt': 'added' }),
+    ] })],
+  } }));
+  assert.equal(host.querySelector('[data-testid="tool-revert-result-status"]').textContent, '全部完成');
+  assert.equal(host.querySelector('h3').textContent, '#1 bash: 已撤销');
+  assert.deepEqual(text('[data-testid="tool-revert-plan-changed-after"]'), [
+    '覆盖或删除了之后的人为改动：work/reports/report.csv（改过）',
+    '覆盖或删除了之后的人为改动：work/reports/personal.txt（新加）',
+  ]);
+});
+
+test('an older result with a directory kept because it was not empty still reads as not done', async () => {
+  await render(createElement(ResultBody, { result: {
+    plan_id: 'p0', status: 'partial', revert_op_id: 2, note: '',
     operations: [op({ op_id: 1, args_summary: report, partial: true, actions: [
-      action(1, 'delete', 'work/reports/report.csv', 'reverted'),
       action(1, 'delete', 'work/reports', 'not_empty', 'the directory still holds things the call did not create'),
     ] })],
   } }));
-  assert.equal(host.querySelector('[data-testid="tool-revert-result-status"]').textContent, '部分完成');
-  assert.equal(host.querySelector('h3').textContent, '#1 bash: 部分撤销');
   assert.deepEqual(text('[data-testid="tool-revert-result-action"]'), [
-    '已删除 work/reports/report.csv',
-    '删除 work/reports：没有执行，已保留，目录非空（里面还有不是这次调用创建的东西）',
+    '删除 work/reports：没有执行，已保留，目录非空（旧版撤销）',
   ]);
-  assert.ok(!host.textContent.includes('全部完成'));
-  assert.ok(!host.textContent.includes('已删除 work/reports：') && !host.textContent.includes('已完成'));
 });
 
 test('a created directory left empty is deleted and the revert completes', async () => {
@@ -69,10 +79,26 @@ const ship = op({
 const pack = op({ op_id: 1, args_summary: 'printf "packing\\n" > status.txt', reverted: false,
   actions: [action(1, 'write', 'work/status.txt', null)] });
 
+test('before confirming, what someone changed after the agent is named under the action, without a choice', async () => {
+  const later = op({ op_id: 1, args_summary: report, reverted: false, actions: [
+    action(1, 'delete', 'work/reports', null, '', { 'work/reports/drafts': 'added', 'work/reports/a.csv': 'changed' }),
+    action(1, 'remove_env', 'work/.venv', null, '', { 'work/.venv::requests': 'added' }),
+  ] });
+  await render(createElement(PlanBody, {
+    plan: { plan_id: 'p-changed', selected: [1], operations: [later], changed_after: [] },
+    cancelled: new Set(), onCancel: () => {}, disabled: false,
+  }));
+  assert.deepEqual(text('[data-testid="tool-revert-plan-changed-after"]'), [
+    '有人为改动，撤销会覆盖或删除：work/reports/a.csv（改过）、work/reports/drafts（新加）',
+    '有人为改动，撤销会覆盖或删除：work/.venv 中的包 requests（新加）',
+  ]);
+  assert.equal(host.querySelectorAll('input[type="checkbox"]').length, 0, 'only commands can be left out');
+});
+
 test('before confirming, a call taken along says why and that its outside effect stays', async () => {
   await render(createElement(PlanBody, {
     plan: { plan_id: 'p3', initiator: 'human', reason: '', selected: [1], operations: [ship, pack], changed_after: [] },
-    included: new Set(), cancelled: new Set(), onInclude: () => {}, onCancel: () => {}, disabled: false,
+    cancelled: new Set(), onCancel: () => {}, disabled: false,
   }));
   const [second, first] = host.querySelectorAll('[data-testid="tool-revert-plan-op"]');
   assert.equal(second.querySelector('[data-testid="tool-revert-plan-op-tag"]').textContent, '连带');
@@ -109,7 +135,7 @@ test('before confirming, a directory whose permissions changed shows the permiss
   await render(createElement(PlanBody, {
     plan: { plan_id: 'p5', selected: [1], changed_after: [], status: 'planned',
       operations: [op({ op_id: 1, args_summary: lock, reverted: false, actions: [modeAction(null)] })] },
-    included: new Set(), cancelled: new Set(), onInclude: () => {}, onCancel: () => {}, disabled: false,
+    cancelled: new Set(), onCancel: () => {}, disabled: false,
   }));
   assert.deepEqual(text('[data-testid="tool-revert-plan-action"]'), ['· 恢复 work/archive/ 权限：0700 → 0755']);
   assert.equal(host.querySelectorAll('.tool-revert-plan__error').length, 0);
