@@ -8,6 +8,11 @@ import { useTranslation } from 'react-i18next';
 import { Tag } from '../../components/ui/Tag/Tag';
 import type { PlannedOperation, RevertAction, RevertPlan, RevertResult } from './toolRevertApi';
 
+// A permission action reads "恢复 work/archive/ 权限：0700 → 0755"; the others are a verb and a target.
+function modeText(action: RevertAction, t: TFunction, done: boolean): string {
+  return t(done ? 'toolRevert.mode.done' : 'toolRevert.mode.plan', { path: `${action.target}/`, change: action.detail });
+}
+
 function pulledInReason(op: PlannedOperation, t: TFunction, key: 'plan.pulledInBy' | 'result.pulledInBy'): string {
   if (op.pulled_by == null) return key === 'plan.pulledInBy' ? t('toolRevert.plan.pulledIn') : '';
   return t(`toolRevert.${key}`, { id: op.pulled_by, objects: (op.shared ?? []).join(', ') });
@@ -90,6 +95,13 @@ export function PlanBody({
                   </li>
                 );
               }
+              if (action.kind === 'mode') {
+                return (
+                  <li key={action.action_id} data-testid="tool-revert-plan-action" data-variant={action.action_id}>
+                    · {modeText(action, t, false)}
+                  </li>
+                );
+              }
               return (
                 <li key={action.action_id} data-testid="tool-revert-plan-action" data-variant={action.action_id}>
                   · {label}
@@ -123,6 +135,20 @@ function operationStatus(op: PlannedOperation, t: TFunction): string {
 // Done actions say what was done ("已删除 x"); the others say which listed action did not happen and why.
 function ActionResult({ action }: { action: RevertAction }) {
   const { t } = useTranslation();
+  if (action.kind === 'mode') {
+    const done = action.outcome === 'reverted';
+    return (
+      <li
+        className={done ? undefined : action.outcome === 'failed' ? 'tool-revert-plan__error' : 'tool-revert-plan__warning'}
+        data-testid="tool-revert-result-action"
+        data-variant={action.outcome ?? 'none'}
+      >
+        {modeText(action, t, done)}
+        {!done && action.outcome ? `，${t(`toolRevert.outcome.${action.outcome}`)}` : ''}
+        {!done && action.message && action.outcome !== 'kept' ? ` (${action.message})` : ''}
+      </li>
+    );
+  }
   if (action.outcome === 'reverted') {
     return (
       <li data-testid="tool-revert-result-action" data-variant={action.outcome}>

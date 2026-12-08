@@ -26,6 +26,10 @@ function operationTitle(op: OperationView, t: TFunction): string {
   if (op.files.length > 1) {
     return t('toolRevert.summary.changedPaths', { path: op.files[0], count: op.files.length });
   }
+  // A file tool's own path, when no workspace path was recorded (it wrote outside the workspace).
+  if ((op.tool_name === 'write_file' || op.tool_name === 'edit_file') && op.args_summary) {
+    return t('toolRevert.summary.changedPath', { path: op.args_summary });
+  }
   if (op.tool_name === 'bash') {
     const program = /^\s*(?:[\w./-]+\/)?([\w][\w.+-]*)(?:\s|$)/.exec(op.args_summary)?.[1];
     return program ? t('toolRevert.summary.program', { program }) : t('toolRevert.summary.shell');

@@ -8466,6 +8466,7 @@
       "restore_env": "Restore dependencies",
       "write": "Write back",
       "delete": "Delete",
+      "mode": "Restore permissions",
       "external": "Write back outside path"
     },
     "outcome": {
@@ -8483,7 +8484,12 @@
       "restore_env": "Restored dependencies",
       "write": "Wrote back",
       "delete": "Deleted",
+      "mode": "Restored permissions",
       "external": "Wrote back outside path"
+    },
+    "mode": {
+      "plan": "Restore the permissions of {{path}}: {{change}}",
+      "done": "Restored the permissions of {{path}}: {{change}}"
     },
     "result": {
       "title": "Revert result",

@@ -39,7 +39,8 @@ export interface RoundsResponse {
   rounds?: RoundView[];
 }
 
-export type ActionKind = 'stop' | 'command' | 'remove_env' | 'restore_env' | 'write' | 'delete' | 'external';
+/** mode：目录还在，只把它自身的权限改回去，detail 形如 "0700 → 0755"（现在 → 恢复后）。 */
+export type ActionKind = 'stop' | 'command' | 'remove_env' | 'restore_env' | 'write' | 'delete' | 'mode' | 'external';
 /** not_empty：调用创建的目录里还有别的东西（如用户后放的文件），目录保留，动作没有执行。 */
 export type ActionOutcome = 'reverted' | 'failed' | 'kept' | 'cancelled' | 'skipped' | 'not_empty';
 
