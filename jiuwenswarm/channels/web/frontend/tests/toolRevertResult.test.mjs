@@ -95,6 +95,26 @@ test('before confirming, what someone changed after the agent is named under the
   assert.equal(host.querySelectorAll('input[type="checkbox"]').length, 0, 'only commands can be left out');
 });
 
+test('an outside path not recorded after the call says later changes cannot be told, before and after', async () => {
+  const data = { ...action(1, 'external', '/data/exports', null), unchecked: 'more than 10000 entries' };
+  const exports = op({ op_id: 1, args_summary: 'python export.py --out /data/exports', reverted: false, actions: [data] });
+  await render(createElement(PlanBody, {
+    plan: { plan_id: 'p-unchecked', selected: [1], operations: [exports], changed_after: [] },
+    cancelled: new Set(), onCancel: () => {}, disabled: false,
+  }));
+  assert.deepEqual(text('[data-testid="tool-revert-plan-unchecked"]'), [
+    '调用后的状态没有记下，无法确认之后有没有人改动；撤销仍会恢复到调用前',
+  ]);
+  assert.deepEqual(text('[data-testid="tool-revert-plan-changed-after"]'), [], 'nothing is named as changed');
+  await act(async () => root.unmount());
+
+  await render(createElement(ResultBody, { result: {
+    plan_id: 'p-unchecked', status: 'completed', revert_op_id: 2, note: '',
+    operations: [op({ ...exports, reverted: true, actions: [{ ...data, outcome: 'reverted' }] })],
+  } }));
+  assert.deepEqual(text('[data-testid="tool-revert-plan-unchecked"]'), ['调用后的状态没有记下，无法确认是否覆盖了之后的人为改动']);
+});
+
 test('before confirming, a call taken along says why and that its outside effect stays', async () => {
   await render(createElement(PlanBody, {
     plan: { plan_id: 'p3', initiator: 'human', reason: '', selected: [1], operations: [ship, pack], changed_after: [] },
