@@ -23,6 +23,7 @@ Limits of this adaptation:
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 from dataclasses import dataclass
@@ -94,6 +95,43 @@ def get_session(session_id: str) -> SessionRevert | None:
     return _SESSIONS.get(str(session_id or "").strip())
 
 
+def block_session(session_id: str) -> None:
+    """Fence outstanding confirmations as soon as a permanent delete is accepted."""
+    entry = get_session(session_id)
+    if entry is not None and entry.manager is not None:
+        entry.unavailable = "the session is being deleted"
+        entry.manager.block_session(session_id)
+
+
+async def drain_reverts(session_id: str) -> None:
+    entry = get_session(session_id)
+    if entry is not None and entry.manager is not None:
+        await entry.manager.drain_reverts(session_id)
+
+
+def _persisted_manager(session_id: str):
+    from openjiuwen.harness.revert import RevertManager
+
+    return RevertManager(kv_store=_kv_store(), storage_dir=storage_dir(), storage_owner=session_id)
+
+
+async def has_stored_session(session_id: str) -> bool:
+    if not (storage_dir() / "revert.db").is_file():
+        return False
+    return await _persisted_manager(session_id).stored_session_id(session_id) is not None
+
+
+async def delete_session(session_id: str) -> None:
+    """Purge live or persisted records even when the feature has since been disabled."""
+    entry = get_session(session_id)
+    manager = entry.manager if entry is not None else None
+    if manager is None and (storage_dir() / "revert.db").is_file():
+        manager = _persisted_manager(session_id)
+    if manager is not None:
+        await manager.delete_session(session_id)
+    _SESSIONS.pop(session_id, None)
+
+
 def _listener(entry: SessionRevert):
     def on_event(event: Any) -> None:
         if getattr(event, "session_id", ""):
@@ -136,7 +174,8 @@ def _new_manager(entry: SessionRevert) -> Any:
     from openjiuwen.harness.revert import RevertManager
 
     return RevertManager(
-        kv_store=_kv_store(), storage_dir=storage_dir(), workspace_root=entry.root, on_event=_listener(entry),
+        kv_store=_kv_store(), storage_dir=storage_dir(), storage_owner=entry.session_id,
+        workspace_root=entry.root, on_event=_listener(entry),
         display_language=_interface_language,  # A model's revert is confirmed on the page, in its language.
         command_check=_auto_permission_check,
     )
@@ -152,6 +191,10 @@ async def attach(deep_agent: Any, session_id: str | None, root: str | Path | Non
     if not tool_revert_enabled() or deep_agent is None or not sid or not root:
         return
     try:
+        from jiuwenswarm.server.runtime.session import lifecycle as lc
+
+        if (await asyncio.to_thread(lc.state, "session", sid)).get("deleted"):
+            return
         await _attach(deep_agent, sid, Path(root).expanduser().resolve())
     except Exception as exc:  # noqa: BLE001 - revert is optional
         logger.warning("[tool_revert] cannot attach session %s: %s", sid, exc, exc_info=True)
