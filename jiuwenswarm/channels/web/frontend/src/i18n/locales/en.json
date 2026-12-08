@@ -8455,7 +8455,7 @@
       "selectedTag": "Selected",
       "pulledInTag": "Taken along",
       "irreversible": "Cannot be reverted: its effect outside the workspace (such as a notice or request already sent) stays in effect; the revert only restores what it changed in the workspace",
-      "changedAfter": "You changed it afterwards; check to overwrite",
+      "changedAfter": "Changed by someone after the agent; the revert overwrites or deletes: {{changes}}",
       "blocker": "Cannot revert: {{reason}}",
       "confirm": "Revert",
       "refused": "Cannot revert"
@@ -8474,10 +8474,18 @@
       "reverted": "done",
       "failed": "failed",
       "pending": "submitted, not confirmed (the effect may still be there)",
-      "kept": "not done, kept (changed afterwards)",
+      "kept": "not done, kept (changed afterwards; older revert)",
       "cancelled": "cancelled",
       "skipped": "skipped (a revert of the same object failed)",
-      "not_empty": "not done, kept: the directory is not empty (it holds things the call did not create)"
+      "not_empty": "not done, kept: the directory is not empty (older revert)"
+    },
+    "later": {
+      "changed": "changed",
+      "added": "added",
+      "removed": "removed",
+      "item": "{{what}} ({{kind}})",
+      "package": "package {{name}} in {{env}}",
+      "separator": ", "
     },
     "done": {
       "stop": "Stopped process",
@@ -8503,6 +8511,7 @@
       "pulledInBy": " (taken along: it changed {{objects}} after #{{id}})",
       "irreversible": "Still in effect, cannot be reverted: its effect outside the workspace was not undone ({{reason}})",
       "blocker": "Not reverted: {{reason}}",
+      "overwrote": "Overwrote or deleted later changes by someone else: {{changes}}",
       "noteTitle": "At the next round the model gets this note:"
     }
   }

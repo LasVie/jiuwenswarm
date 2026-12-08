@@ -80,7 +80,6 @@ class ToolRevertAdapter(GatewayAdapter):
 
                 result = await entry.manager.apply_revert(RevertApproval(
                     plan_id=str(params.get("plan_id") or ""),
-                    include_changed=_strings(params.get("include_changed")),
                     cancelled_actions=_strings(params.get("cancelled_actions")),
                 ))
                 return self._ok(request, {"result": runtime.model_view(result)})

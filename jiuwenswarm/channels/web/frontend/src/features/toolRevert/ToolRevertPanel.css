@@ -153,7 +153,7 @@
 
 .tool-revert-plan__warning {
   margin: 0;
-  color: var(--color-feedback-warning-text);
+  color: var(--color-text-primary);
 }
 
 .tool-revert-plan__error {
@@ -194,6 +194,16 @@
   gap: 8px;
   padding: 4px 0;
   cursor: pointer;
+}
+
+/* Someone's later changes that an action overwrites, under the action in the plan and in the result. */
+.tool-revert-plan__changed-path {
+  display: block;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border-inline-start: 3px solid var(--color-feedback-warning);
+  border-radius: 4px;
+  background: var(--color-feedback-warning-subtle);
 }
 
 .tool-revert-plan__effects input {

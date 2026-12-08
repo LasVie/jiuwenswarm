@@ -44,7 +44,6 @@ export function ToolRevertHeaderButton({ sessionId, busy }: { sessionId: string 
   const [listError, setListError] = useState('');
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [dialog, setDialog] = useState<DialogState | null>(null);
-  const [included, setIncluded] = useState<Set<string>>(new Set());
   const [cancelled, setCancelled] = useState<Set<string>>(new Set());
 
   const refresh = useCallback(async () => {
@@ -90,7 +89,6 @@ export function ToolRevertHeaderButton({ sessionId, busy }: { sessionId: string 
 
   const startPlan = async (opIds: number[]) => {
     if (opIds.length === 0) return;
-    setIncluded(new Set());
     setCancelled(new Set());
     setDialog({ phase: 'planning' });
     try {
@@ -116,7 +114,6 @@ export function ToolRevertHeaderButton({ sessionId, busy }: { sessionId: string 
       const { result } = await applyRevert({
         sessionId,
         planId: plan.plan_id,
-        includeChanged: [...included],
         cancelledActions: [...cancelled],
       });
       setSelected(new Set());
@@ -279,9 +276,7 @@ export function ToolRevertHeaderButton({ sessionId, busy }: { sessionId: string 
               {dialog.phase === 'plan' || dialog.phase === 'applying' ? (
                 <PlanBody
                   plan={dialog.plan}
-                  included={included}
                   cancelled={cancelled}
-                  onInclude={(path, checked) => setIncluded((set) => toggleIn(set, path, checked))}
                   onCancel={(actionId, run) => setCancelled((set) => toggleIn(set, actionId, !run))}
                   disabled={applying}
                 />

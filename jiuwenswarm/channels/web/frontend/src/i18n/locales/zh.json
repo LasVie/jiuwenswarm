@@ -8454,7 +8454,7 @@
       "selectedTag": "已选",
       "pulledInTag": "连带",
       "irreversible": "撤不回：它在工作区外的效果（如已发出的通知、请求）确认后仍然有效，撤销只恢复它在工作区里的改动",
-      "changedAfter": "你之后改过它，勾上才会覆盖",
+      "changedAfter": "有人为改动，撤销会覆盖或删除：{{changes}}",
       "blocker": "撤不了：{{reason}}",
       "confirm": "确认撤销",
       "refused": "无法撤销"
@@ -8473,10 +8473,18 @@
       "reverted": "已完成",
       "failed": "失败",
       "pending": "已提交，待确认（效果可能还在）",
-      "kept": "没有执行，已保留（之后被改过）",
+      "kept": "没有执行，已保留（之后被改过，旧版撤销）",
       "cancelled": "已取消",
       "skipped": "跳过（同一对象的撤销失败）",
-      "not_empty": "没有执行，已保留，目录非空（里面还有不是这次调用创建的东西）"
+      "not_empty": "没有执行，已保留，目录非空（旧版撤销）"
+    },
+    "later": {
+      "changed": "改过",
+      "added": "新加",
+      "removed": "删过",
+      "item": "{{what}}（{{kind}}）",
+      "package": "{{env}} 中的包 {{name}}",
+      "separator": "、"
     },
     "done": {
       "stop": "已停止进程",
@@ -8502,6 +8510,7 @@
       "pulledInBy": "（连带：它在 #{{id}} 之后也改了 {{objects}}）",
       "irreversible": "仍然有效、撤不回：它在工作区外的效果没有撤销（{{reason}}）",
       "blocker": "没有撤销：{{reason}}",
+      "overwrote": "覆盖或删除了之后的人为改动：{{changes}}",
       "noteTitle": "下一轮开始时，模型会收到这段说明："
     }
   }

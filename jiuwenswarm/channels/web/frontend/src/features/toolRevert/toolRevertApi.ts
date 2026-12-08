@@ -42,10 +42,13 @@ export interface RoundsResponse {
 /** mode：目录还在，只把它自身的权限改回去，detail 形如 "0700 → 0755"（现在 → 恢复后）。 */
 export type ActionKind = 'stop' | 'command' | 'remove_env' | 'restore_env' | 'write' | 'delete' | 'mode' | 'external';
 /**
- * not_empty：调用创建的目录里还有别的东西（如用户后放的文件），目录保留，动作没有执行。
  * pending：撤销请求已提交，但工具没有确认生效（如定时任务删除尚待网关确认），效果可能还在。
+ * kept、not_empty：只出现在旧的撤销结果里；现在人为改动照样覆盖，只做标注。
  */
 export type ActionOutcome = 'reverted' | 'failed' | 'pending' | 'kept' | 'cancelled' | 'skipped' | 'not_empty';
+
+/** 智能体之后有人怎样改了它：改过、新加、删过。 */
+export type LaterChange = 'changed' | 'added' | 'removed';
 
 export interface RevertAction {
   action_id: string;
@@ -53,6 +56,11 @@ export interface RevertAction {
   kind: ActionKind;
   target: string;
   detail: string;
+  /**
+   * 这个动作会覆盖或删除的人为改动：路径、环境或 "环境::包名" → 怎样改的。
+   * 例：删除 out 的动作带 {"out/drafts": "added"}，确认后 out 连同 out/drafts 一起删除。
+   */
+  overwrites?: Record<string, LaterChange>;
   outcome: ActionOutcome | null;
   message: string;
 }
@@ -72,7 +80,7 @@ export interface PlannedOperation {
   actions: RevertAction[];
   blockers: string[];
   reverted: boolean;
-  /** 执行后才有：已撤销，但留下了一部分（撤不回的效果或保留的路径）。 */
+  /** 执行后才有：已撤销，但它在工作区外有撤不回的效果。 */
   partial?: boolean;
 }
 
@@ -82,6 +90,7 @@ export interface RevertPlan {
   reason: string;
   selected: number[];
   operations: PlannedOperation[];
+  /** 全部动作 overwrites 的键，排序。 */
   changed_after: string[];
 }
 
@@ -104,7 +113,6 @@ export function planRevert(sessionId: string, opIds: number[]): Promise<{ plan: 
 export function applyRevert(params: {
   sessionId: string;
   planId: string;
-  includeChanged: string[];
   cancelledActions: string[];
 }): Promise<{ result: RevertResult }> {
   return webRequest(
@@ -112,7 +120,6 @@ export function applyRevert(params: {
     {
       session_id: params.sessionId,
       plan_id: params.planId,
-      include_changed: params.includeChanged,
       cancelled_actions: params.cancelledActions,
     },
     { timeoutMs: 600000 },
