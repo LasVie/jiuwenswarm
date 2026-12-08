@@ -123,3 +123,15 @@ test('a file written outside the workspace that could not be read back is titled
   assert.equal(list.querySelector('input').disabled, true);
   assert.equal(list.querySelector('[data-testid="tool-revert-op-note"]').textContent, `原因：${reason}`);
 });
+
+test('a call that can be reverted only in part stays selectable and says what stays', async () => {
+  const gap = 'the brew global package list could not be read after the call, so what the call installed, '
+    + 'removed or changed with brew is unknown and is not reverted';
+  await render({
+    op_id: 1, round: 1, tool_name: 'bash', args_summary: 'npm install -g fix5-multi-a && brew install fix5-brew-a',
+    status: 'succeeded', revertible: true, reason: gap, reverted_by: null, revert_of: [], initiator: null,
+    files: [], revert: ['run npm uninstall -g fix5-multi-a'],
+  });
+  assert.equal(list.querySelector('input').disabled, false);
+  assert.equal(list.querySelector('[data-testid="tool-revert-op-note"]').textContent, `撤销后仍会留下：${gap}`);
+});

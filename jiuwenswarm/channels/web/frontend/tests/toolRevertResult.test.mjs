@@ -136,3 +136,46 @@ test('a permission restore that failed says so with its reason and is not counte
     ['恢复 work/archive/ 权限：0700 → 0755，失败 (chmod failed: Operation not permitted)']);
   assert.ok(!host.textContent.includes('已恢复'));
 });
+
+const reminder = '{"name": "f5-reminder", "cron_expr": "0 9 1 1 *", "enabled": false}';
+const cronDelete = (outcome, message) => ({ ...action(1, 'command', 'cron_delete_job', outcome, message),
+  detail: '{"job_id": "job-7"}' });
+
+test('a cron delete the gateway has not confirmed is reported as pending, not done', async () => {
+  const unconfirmed = 'cron_delete_job did not confirm it took effect (status = pending: delete request submitted '
+    + 'to gateway, not confirmed yet; the job may still exist)';
+  await render(createElement(ResultBody, { result: {
+    plan_id: 'p7', status: 'partial', revert_op_id: 2, note: '',
+    operations: [op({ op_id: 1, tool_name: 'cron_create_job', args_summary: reminder, reverted: false,
+      actions: [cronDelete('pending', unconfirmed)] })],
+  } }));
+  assert.equal(host.querySelector('[data-testid="tool-revert-result-status"]').textContent, '部分完成');
+  assert.equal(host.querySelector('h3').textContent, '#1 cron_create_job: 未完全撤销');
+  assert.deepEqual(text('[data-testid="tool-revert-result-action"]'),
+    [`执行命令 cron_delete_job {"job_id": "job-7"}：已提交，待确认（效果可能还在） (${unconfirmed})`]);
+  assert.ok(!host.textContent.includes('全部完成') && !host.textContent.includes('已执行'));
+});
+
+test('a cron delete the gateway confirmed is done and says so', async () => {
+  const confirmed = 'status = deleted: gateway confirmed the job was deleted';
+  await render(createElement(ResultBody, { result: {
+    plan_id: 'p8', status: 'completed', revert_op_id: 2, note: '',
+    operations: [op({ op_id: 1, tool_name: 'cron_create_job', args_summary: reminder,
+      actions: [cronDelete('reverted', confirmed)] })],
+  } }));
+  assert.equal(host.querySelector('[data-testid="tool-revert-result-status"]').textContent, '全部完成');
+  assert.deepEqual(text('[data-testid="tool-revert-result-action"]'),
+    [`已执行命令 cron_delete_job {"job_id": "job-7"} (${confirmed})`]);
+});
+
+test('a cron delete the gateway declined fails with the job named', async () => {
+  const declined = 'cron_delete_job reported status = not_deleted: gateway reported the job was not deleted';
+  await render(createElement(ResultBody, { result: {
+    plan_id: 'p9', status: 'partial', revert_op_id: 2, note: '',
+    operations: [op({ op_id: 1, tool_name: 'cron_create_job', args_summary: reminder, reverted: false,
+      actions: [cronDelete('failed', declined)] })],
+  } }));
+  assert.deepEqual(text('[data-testid="tool-revert-result-action"]'),
+    [`执行命令 cron_delete_job {"job_id": "job-7"}：失败 (${declined})`]);
+  assert.equal(host.querySelectorAll('.tool-revert-plan__error').length, 1);
+});
