@@ -61,6 +61,11 @@ export interface RevertAction {
    * 例：删除 out 的动作带 {"out/drafts": "added"}，确认后 out 连同 out/drafts 一起删除。
    */
   overwrites?: Record<string, LaterChange>;
+  /**
+   * 工作区外路径调用后的状态没有记下时的原因（core 原文，如 "more than 10000 entries"）。
+   * 这时无法确认之后有没有人改动，只提示；撤销照样恢复到调用前。
+   */
+  unchecked?: string;
   outcome: ActionOutcome | null;
   message: string;
 }

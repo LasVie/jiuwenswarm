@@ -8455,6 +8455,7 @@
       "pulledInTag": "连带",
       "irreversible": "撤不回：它在工作区外的效果（如已发出的通知、请求）确认后仍然有效，撤销只恢复它在工作区里的改动",
       "changedAfter": "有人为改动，撤销会覆盖或删除：{{changes}}",
+      "unchecked": "调用后的状态没有记下，无法确认之后有没有人改动；撤销仍会恢复到调用前",
       "blocker": "撤不了：{{reason}}",
       "confirm": "确认撤销",
       "refused": "无法撤销"
@@ -8511,6 +8512,7 @@
       "irreversible": "仍然有效、撤不回：它在工作区外的效果没有撤销（{{reason}}）",
       "blocker": "没有撤销：{{reason}}",
       "overwrote": "覆盖或删除了之后的人为改动：{{changes}}",
+      "unchecked": "调用后的状态没有记下，无法确认是否覆盖了之后的人为改动",
       "noteTitle": "下一轮开始时，模型会收到这段说明："
     }
   }

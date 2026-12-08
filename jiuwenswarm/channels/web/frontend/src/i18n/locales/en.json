@@ -8456,6 +8456,7 @@
       "pulledInTag": "Taken along",
       "irreversible": "Cannot be reverted: its effect outside the workspace (such as a notice or request already sent) stays in effect; the revert only restores what it changed in the workspace",
       "changedAfter": "Changed by someone after the agent; the revert overwrites or deletes: {{changes}}",
+      "unchecked": "Not recorded after the call, so later changes by someone else cannot be told; the revert still puts it back to before the call",
       "blocker": "Cannot revert: {{reason}}",
       "confirm": "Revert",
       "refused": "Cannot revert"
@@ -8512,6 +8513,7 @@
       "irreversible": "Still in effect, cannot be reverted: its effect outside the workspace was not undone ({{reason}})",
       "blocker": "Not reverted: {{reason}}",
       "overwrote": "Overwrote or deleted later changes by someone else: {{changes}}",
+      "unchecked": "Not recorded after the call, so whether this overwrote later changes by someone else is unknown",
       "noteTitle": "At the next round the model gets this note:"
     }
   }

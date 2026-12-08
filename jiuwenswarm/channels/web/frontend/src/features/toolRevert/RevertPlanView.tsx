@@ -1,6 +1,6 @@
 /**
  * 撤销单（确认前）和撤销结果（执行后）的正文。
- * 确认前说明每项为什么在单上（已选 / 连带及原因）、会覆盖哪些人为改动、撤不回的外部效果；
+ * 确认前说明每项为什么在单上（已选 / 连带及原因）、会覆盖哪些人为改动（或无法确认有没有）、撤不回的外部效果；
  * 执行后逐项写明已撤掉的（及覆盖了的人为改动）和仍然有效的部分，不把没执行的动作算作完成。
  */
 import type { TFunction } from 'i18next';
@@ -32,6 +32,17 @@ function LaterNote({ action, done }: { action: RevertAction; done: boolean }) {
   return (
     <span className="tool-revert-plan__warning tool-revert-plan__changed-path" data-testid="tool-revert-plan-changed-after">
       {t(done ? 'toolRevert.result.overwrote' : 'toolRevert.plan.changedAfter', { changes })}
+    </span>
+  );
+}
+
+// An outside path not recorded after the call: whether someone changed it later cannot be told, so say that.
+function UncheckedNote({ action, done }: { action: RevertAction; done: boolean }) {
+  const { t } = useTranslation();
+  if (!action.unchecked) return null;
+  return (
+    <span className="tool-revert-plan__warning tool-revert-plan__changed-path" data-testid="tool-revert-plan-unchecked">
+      {t(done ? 'toolRevert.result.unchecked' : 'toolRevert.plan.unchecked')}
     </span>
   );
 }
@@ -105,6 +116,7 @@ export function PlanBody({
                   <code>{action.target}</code>
                   {action.detail ? <span className="tool-revert-plan__muted"> {action.detail}</span> : null}
                   <LaterNote action={action} done={false} />
+                  <UncheckedNote action={action} done={false} />
                 </li>
               );
             })}
@@ -156,6 +168,7 @@ function ActionResult({ action }: { action: RevertAction }) {
         {action.detail ? ` ${action.detail}` : ''}
         {action.message ? ` (${action.message})` : ''}
         <LaterNote action={action} done />
+        <UncheckedNote action={action} done />
       </li>
     );
   }
