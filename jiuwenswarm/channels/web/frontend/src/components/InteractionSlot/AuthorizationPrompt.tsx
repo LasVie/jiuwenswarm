@@ -225,21 +225,14 @@ export function AuthorizationPrompt({ pending, onSubmit }: AuthorizationPromptPr
         .filter(Boolean)
         .join(',')}
     >
-      <div
-        className="auth-prompt__bar"
-        role="button"
-        tabIndex={0}
-        aria-expanded={expanded}
-        data-testid="interaction-slot-auth-bar"
-        onClick={() => setExpanded((v) => !v)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            setExpanded((v) => !v);
-          }
-        }}
-      >
-        <div className="auth-prompt__head" data-testid="interaction-slot-auth-head">
+      <div className="auth-prompt__bar" data-testid="interaction-slot-auth-head">
+        <button
+          type="button"
+          className="auth-prompt__head"
+          aria-expanded={expanded}
+          data-testid="interaction-slot-auth-bar"
+          onClick={() => setExpanded((v) => !v)}
+        >
           <ShieldCheck
             className="auth-prompt__icon"
             size={15}
@@ -264,10 +257,10 @@ export function AuthorizationPrompt({ pending, onSubmit }: AuthorizationPromptPr
             strokeWidth={2}
             data-testid="interaction-slot-auth-chevron"
           />
-        </div>
+        </button>
 
         {/* 动作按钮区不触发展开/收起 */}
-        <div className="auth-prompt__actions" onClick={(e) => e.stopPropagation()} data-testid="interaction-slot-auth-actions">
+        <div className="auth-prompt__actions" data-testid="interaction-slot-auth-actions">
           {actions.map((action) => (
             <HoverTip
               text={action.applicable ? action.tip : t('authPrompt.unavailable')}
