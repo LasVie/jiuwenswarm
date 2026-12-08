@@ -69,6 +69,21 @@ core 现在给出三样新东西：动作结果 `not_empty`（调用新建的目
 `node --test tests/i18nLocales.test.mjs` 通过；生产构建通过。在临时实例上用无头 Chrome 操作真实页面，确认单与结果弹窗的文字如上；
 具体回执与模型收到的说明见上面的 B 记录。
 
+## 目录权限恢复与读不回的外部文件（2026-12-08）
+
+agent-core 修复了两个问题：只改了已有目录的权限时撤销什么都不做却报告成功（`B_20261208_0911_directory-permission-revert-does-nothing`），
+以及工作区外的文件调用后读不回时操作从清单消失（`B_20261208_0910_outside-file-unread-after-call-unlisted`）。
+core 新增动作种类 `mode`（`detail` 形如 `0700 → 0755`，现在 → 恢复后），并让读不回的那次调用照常出现在清单里、不可撤、带原因。看板据此调整：
+
+- 确认单：`mode` 动作写成「恢复 work/archive/ 权限：0700 → 0755」。
+- 结果弹窗：恢复成功写「已恢复 work/archive/ 权限：0700 → 0755」；失败写「恢复 work/archive/ 权限：0700 → 0755，失败 (chmod failed: Operation not permitted)」，
+  操作状态为「未完全撤销」，整单「部分完成」。
+- 清单：文件工具（`write_file`、`edit_file`）没有记录到工作区路径时（写在工作区外），标题用它写的文件，例如「#2 变更 …/outside/b.txt」，
+  不再只写「调用 write_file 工具」。不可撤时照常禁用复选框，显示「原因：<core 给出的原因>」。
+
+验证：`npm run test:tool-revert` 新增 4 个用例（权限的确认单、成功结果、失败结果，读不回的外部文件行），共 16 个通过，新增的 4 个在修改前都失败；
+`npm run test:i18n-locales` 与生产构建通过。真实页面上的确认单、结果弹窗和清单文字，以及回执、磁盘检查和模型收到的说明，见上面两份 B 记录。
+
 ## 命名
 
 2026-12-07 起，功能在代码中由 undo 改名为 revert（含义同 `git revert`：任选操作反转效果，新记一条，历史不改写）：
