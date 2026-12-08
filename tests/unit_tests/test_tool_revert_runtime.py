@@ -61,6 +61,19 @@ async def test_rails_attach_once_and_again_after_a_reload_drops_them(revert_on):
 
 
 @pytest.mark.asyncio
+async def test_a_models_revert_is_confirmed_in_the_language_the_page_is_set_to(revert_on, monkeypatch):
+    from jiuwenswarm.enterprise.config import preferred_language
+
+    page = {"language": "zh"}
+    monkeypatch.setattr(preferred_language, "resolve_preferred_language", lambda: page["language"])
+    await runtime.attach(_Agent(), "s1", revert_on / "work")
+    manager = runtime.get_session("s1").manager
+    assert manager.display_language() == "cn"
+    page["language"] = "en"
+    assert manager.display_language() == "en", "a switch on the page applies to the next confirmation"
+
+
+@pytest.mark.asyncio
 async def test_a_rebuilt_agent_gets_a_new_manager(revert_on):
     old, new = _Agent(), _Agent()
     await runtime.attach(old, "s1", revert_on / "work")
