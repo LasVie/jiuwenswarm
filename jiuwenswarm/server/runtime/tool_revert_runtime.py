@@ -110,11 +110,20 @@ def _listener(entry: SessionRevert):
     return on_event
 
 
+def _interface_language() -> str | None:
+    """The language set for the web page, as the revert confirmation reads it: ``cn`` or ``en``."""
+    from jiuwenswarm.common.i18n import to_runtime_language
+    from jiuwenswarm.enterprise.config.preferred_language import resolve_preferred_language
+
+    return to_runtime_language(resolve_preferred_language())
+
+
 def _new_manager(entry: SessionRevert) -> Any:
     from openjiuwen.harness.revert import RevertManager
 
     return RevertManager(
         kv_store=_kv_store(), storage_dir=storage_dir(), workspace_root=entry.root, on_event=_listener(entry),
+        display_language=_interface_language,  # A model's revert is confirmed on the page, in its language.
     )
 
 
