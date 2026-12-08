@@ -51,6 +51,8 @@ export function OperationRow({ op, checked, disabled, onToggle }: {
   if (op.interrupted) note = t('toolRevert.interruptedReason', { tool: op.tool_name });
   else if (running) note = t('toolRevert.runningReason');
   else if (!op.revertible && !op.reverted_by && op.reason) note = t('toolRevert.reason', { reason: op.reason });
+  // Revertible in part: what core cannot undo (e.g. a package manager whose list could not be read) stays.
+  else if (op.revertible && op.reason) note = t('toolRevert.partlyReason', { reason: op.reason });
   return (
     <li className={`tool-revert-op ${op.revertible ? '' : 'tool-revert-op--greyed'}`} data-testid="tool-revert-op" data-variant={op.op_id}>
       <input

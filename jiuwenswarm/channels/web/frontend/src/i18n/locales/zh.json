@@ -8444,6 +8444,7 @@
     "files": "改动：{{files}}",
     "how": "撤销：{{how}}",
     "reason": "原因：{{reason}}",
+    "partlyReason": "撤销后仍会留下：{{reason}}",
     "plan": {
       "title": "撤销 {{count}} 项操作",
       "hint": "从新到旧执行；取消勾选的命令不执行。对话不会回退，撤了什么会在下一轮告诉模型。",
@@ -8471,6 +8472,7 @@
     "outcome": {
       "reverted": "已完成",
       "failed": "失败",
+      "pending": "已提交，待确认（效果可能还在）",
       "kept": "没有执行，已保留（之后被改过）",
       "cancelled": "已取消",
       "skipped": "跳过（同一对象的撤销失败）",

@@ -8445,6 +8445,7 @@
     "files": "Changed: {{files}}",
     "how": "Revert: {{how}}",
     "reason": "Reason: {{reason}}",
+    "partlyReason": "Stays after the revert: {{reason}}",
     "plan": {
       "title": "Revert {{count}} operations",
       "hint": "Runs newest first; unchecked commands are not run. The chat is not rolled back; the model hears what was reverted at the next round.",
@@ -8472,6 +8473,7 @@
     "outcome": {
       "reverted": "done",
       "failed": "failed",
+      "pending": "submitted, not confirmed (the effect may still be there)",
       "kept": "not done, kept (changed afterwards)",
       "cancelled": "cancelled",
       "skipped": "skipped (a revert of the same object failed)",

@@ -150,10 +150,12 @@ function ActionResult({ action }: { action: RevertAction }) {
     );
   }
   if (action.outcome === 'reverted') {
+    // A revert tool's confirmation, e.g. "status = deleted: gateway confirmed the job was deleted".
     return (
       <li data-testid="tool-revert-result-action" data-variant={action.outcome}>
         {t(`toolRevert.done.${action.kind}`)} <code>{action.target}</code>
         {action.detail ? ` ${action.detail}` : ''}
+        {action.message ? ` (${action.message})` : ''}
       </li>
     );
   }
@@ -166,6 +168,8 @@ function ActionResult({ action }: { action: RevertAction }) {
       data-variant={action.outcome ?? 'none'}
     >
       {t(`toolRevert.action.${action.kind}`)} <code>{action.target}</code>
+      {/* What it would have run, e.g. the job a cron delete names, so the person can look it up. */}
+      {action.detail ? ` ${action.detail}` : ''}
       {action.outcome ? `：${t(`toolRevert.outcome.${action.outcome}`)}` : ''}
       {action.message && !explained ? ` (${action.message})` : ''}
     </li>
