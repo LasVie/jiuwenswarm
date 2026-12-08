@@ -183,7 +183,7 @@ Adds optional `project_dir`, `project_id`, and `work_mode`. When omitted, behavi
 
 ### session.delete - Delete session
 
-Deletes the session directory and runtime state.
+Permanent deletion cleans up the session directory, runtime state, tool-revert history, pending confirmations and backup files. Archiving preserves them. For example, deleting a chat leaves the current project order file in place and removes the copies that chat used to restore earlier versions.
 
 **Request params:** `session_id` (string, required)
 
