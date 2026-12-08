@@ -5,7 +5,7 @@ type: F
 author: Song Haoran
 author_email: LasVie@users.noreply.github.com
 modules: ["jiuwenswarm/channels/web"]
-files: ["jiuwenswarm/channels/web/frontend/src/features/toolRevert/OperationRow.tsx", "jiuwenswarm/channels/web/frontend/src/features/toolRevert/toolRevertApi.ts", "jiuwenswarm/channels/web/frontend/src/i18n/locales/zh.json", "jiuwenswarm/channels/web/frontend/src/i18n/locales/en.json", "jiuwenswarm/channels/web/frontend/src/features/toolRevert/ToolRevertPanel.tsx", "jiuwenswarm/channels/web/frontend/src/features/toolRevert/ToolRevertDrawer.tsx", "jiuwenswarm/channels/web/frontend/src/features/toolRevert/ToolRevertPanel.css", "jiuwenswarm/channels/web/frontend/tests/toolRevertOperationRow.test.mjs", "jiuwenswarm/channels/web/frontend/tests/toolRevertDrawer.test.mjs", "jiuwenswarm/channels/web/frontend/src/features/toolRevert/RevertPlanView.tsx", "jiuwenswarm/channels/web/frontend/tests/toolRevertResult.test.mjs", "jiuwenswarm/channels/web/frontend/package.json"]
+files: ["jiuwenswarm/channels/web/frontend/src/features/toolRevert/OperationRow.tsx", "jiuwenswarm/channels/web/frontend/src/features/toolRevert/toolRevertApi.ts", "jiuwenswarm/channels/web/frontend/src/i18n/locales/zh.json", "jiuwenswarm/channels/web/frontend/src/i18n/locales/en.json", "jiuwenswarm/channels/web/frontend/src/features/toolRevert/ToolRevertPanel.tsx", "jiuwenswarm/channels/web/frontend/src/features/toolRevert/ToolRevertDrawer.tsx", "jiuwenswarm/channels/web/frontend/src/features/toolRevert/ToolRevertPanel.css", "jiuwenswarm/channels/web/frontend/tests/toolRevertOperationRow.test.mjs", "jiuwenswarm/channels/web/frontend/tests/toolRevertDrawer.test.mjs", "jiuwenswarm/channels/web/frontend/src/features/toolRevert/RevertPlanView.tsx", "jiuwenswarm/channels/web/frontend/tests/toolRevertResult.test.mjs", "jiuwenswarm/channels/web/frontend/package.json", "jiuwenswarm/server/runtime/tool_revert_runtime.py", "tests/unit_tests/test_tool_revert_runtime.py"]
 designs: ["D-20261129-1937-tool-undo"]
 ---
 
@@ -110,3 +110,9 @@ agent-core 修复了四个问题，记录在 core 的 `B_20261208_1017` 至 `B_2
 ### 2026-12-08 模型确认卡键盘操作
 
 确认卡的详情开关、拒绝和同意各自使用原生按钮。Tab 切换焦点，Enter 或空格激活焦点所在的按钮。详情开关只折叠或展开，决定按钮通过原有确认接口提交。
+
+### 2026-12-08 模型确认卡的语言
+
+模型申请撤销时，确认卡按网页设置的语言出文本。`tool_revert_runtime._new_manager` 把读取网页语言的函数作为 `display_language` 传给 core，
+每次弹卡时读取。例：网页切到中文后，确认卡写「删除定时任务 inventory-control」，按钮是「同意撤销」；模型收到的撤销说明仍按 Agent 语言。
+契约见 agent-core S_20「模型工具」。
