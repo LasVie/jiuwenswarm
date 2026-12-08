@@ -101,3 +101,38 @@ test('after confirming, the call taken along is only partly reverted and its out
   ]);
   assert.deepEqual(text('[data-testid="tool-revert-result-action"]'), ['已写回 work/status.txt', '已写回 work/status.txt']);
 });
+
+const lock = 'chmod 0700 archive';
+const modeAction = (outcome, message = '') => ({ ...action(1, 'mode', 'work/archive', outcome, message), detail: '0700 → 0755' });
+
+test('before confirming, a directory whose permissions changed shows the permissions it gets back', async () => {
+  await render(createElement(PlanBody, {
+    plan: { plan_id: 'p5', selected: [1], changed_after: [], status: 'planned',
+      operations: [op({ op_id: 1, args_summary: lock, reverted: false, actions: [modeAction(null)] })] },
+    included: new Set(), cancelled: new Set(), onInclude: () => {}, onCancel: () => {}, disabled: false,
+  }));
+  assert.deepEqual(text('[data-testid="tool-revert-plan-action"]'), ['· 恢复 work/archive/ 权限：0700 → 0755']);
+  assert.equal(host.querySelectorAll('.tool-revert-plan__error').length, 0);
+});
+
+test('after confirming, permissions put back read as done', async () => {
+  await render(createElement(ResultBody, { result: {
+    plan_id: 'p5', status: 'completed', revert_op_id: 2, note: '',
+    operations: [op({ op_id: 1, args_summary: lock, actions: [modeAction('reverted')] })],
+  } }));
+  assert.equal(host.querySelector('[data-testid="tool-revert-result-status"]').textContent, '全部完成');
+  assert.deepEqual(text('[data-testid="tool-revert-result-action"]'), ['已恢复 work/archive/ 权限：0700 → 0755']);
+});
+
+test('a permission restore that failed says so with its reason and is not counted as done', async () => {
+  await render(createElement(ResultBody, { result: {
+    plan_id: 'p6', status: 'partial', revert_op_id: 2, note: '',
+    operations: [op({ op_id: 1, args_summary: lock, reverted: false,
+      actions: [modeAction('failed', 'chmod failed: Operation not permitted')] })],
+  } }));
+  assert.equal(host.querySelector('[data-testid="tool-revert-result-status"]').textContent, '部分完成');
+  assert.equal(host.querySelector('h3').textContent, '#1 bash: 未完全撤销');
+  assert.deepEqual(text('[data-testid="tool-revert-result-action"]'),
+    ['恢复 work/archive/ 权限：0700 → 0755，失败 (chmod failed: Operation not permitted)']);
+  assert.ok(!host.textContent.includes('已恢复'));
+});
