@@ -106,3 +106,7 @@ agent-core 修复了四个问题，记录在 core 的 `B_20261208_1017` 至 `B_2
 2026-12-07 起，功能在代码中由 undo 改名为 revert（含义同 `git revert`：任选操作反转效果，新记一条，历史不改写）：
 目录 `features/toolRevert`、请求 `revert.*`、开关 `JIUWENSWARM_TOOL_REVERT`、样式与测试标识 `tool-revert-*`、测试命令 `npm run test:tool-revert`。
 界面文字"撤销"、本文件名和编号不变。core 侧的名字对照见 agent-core `F_20261130_0350_tool-undo`。
+
+### 2026-12-08 模型确认卡键盘操作
+
+确认卡的详情开关、拒绝和同意各自使用原生按钮。Tab 切换焦点，Enter 或空格激活焦点所在的按钮。详情开关只折叠或展开，决定按钮通过原有确认接口提交。

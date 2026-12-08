@@ -740,6 +740,7 @@ generated: true
 |---|---|---|---|---|
 | [B_20261105_1518_worker-dispatch-slot-accounting](jiuwenswarm/server/worker/B_20261105_1518_worker-dispatch-slot-accounting.md) | B | Worker 派发容量排除已返回的 handler | kdgmpw | 无独立 D：按会话中确认的最小修复方案调整 Worker 内部计数。 |
 | [B_20261124_2055_tui-config-get-contract](jiuwenswarm/server/front/B_20261124_2055_tui-config-get-contract.md) | B | TUI config.get 被控制面拦截，返回 Web 面板契约 | taozhenyu | 无独立 D：按通道归还 TUI 自有配置契约的小范围路由修复，无独立设计文档。 |
+| [B_20261208_1200_cron-command-replayed-on-chat-reopen](jiuwenswarm/server/worker/B_20261208_1200_cron-command-replayed-on-chat-reopen.md) | B | 重开聊天使已撤销的定时提醒重新出现 | Song Haoran | 无独立 D：修复会话恢复时重复投递定时命令的实际故障。 |
 
 <a id="module-scripts"></a>
 
