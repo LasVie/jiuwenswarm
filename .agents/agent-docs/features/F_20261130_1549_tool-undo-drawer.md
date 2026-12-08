@@ -84,6 +84,23 @@ core 新增动作种类 `mode`（`detail` 形如 `0700 → 0755`，现在 → �
 验证：`npm run test:tool-revert` 新增 4 个用例（权限的确认单、成功结果、失败结果，读不回的外部文件行），共 16 个通过，新增的 4 个在修改前都失败；
 `npm run test:i18n-locales` 与生产构建通过。真实页面上的确认单、结果弹窗和清单文字，以及回执、磁盘检查和模型收到的说明，见上面两份 B 记录。
 
+## 定时任务删除回执、待确认结果与留下的部分（2026-12-08）
+
+agent-core 修复了四个问题，记录在 core 的 `B_20261208_1017` 至 `B_20261208_1020`：定时任务删除未成功仍报告全部完成、统一 cron 工具建的任务不可撤、
+反向命令丢失工作目录、全局包清单读不到或第二个包管理器被忽略。其中两处需要 WorkSwarm 配合：
+
+- 删除回执：撤销 `cron_create_job` 时 core 调删除工具，按回执的 `status` 判断。`CronTools.delete_job_receipt` 返回
+  `{"job_id", "status", "deleted", "message"}`：网关确认删除为 `deleted`；网关说没删、或本地查不到该任务为 `not_deleted`；
+  请求走没有确认的传输、只提交了为 `pending`（任务可能还在）。后端的 `delete_job` 现在返回这份回执；`CronTools.delete_job` 仍返回布尔值，`pending` 也算 `True`，与以前一致。
+- 看板：
+  - 结果弹窗里，动作结果为 `pending` 时写「已提交，待确认（效果可能还在）」，操作仍可再撤，整单「部分完成」。
+  - 已撤销和未完成的动作都显示 core 给的 `detail`（例如反向命令的「runs in …/inventory」），已撤销的再显示 `message`（例如「gateway confirmed the job was deleted」）。
+  - 清单里可撤、但撤后仍会留下一部分的操作（例如一条命令用了 npm 和 brew，brew 的清单读不到），显示「撤销后仍会留下：<core 给出的原因>」。
+
+验证：`npm run test:tool-revert` 新增 4 个用例（网关未确认的删除显示待确认、网关确认的删除显示已撤销及回执、网关拒绝的删除显示失败、清单里留下的部分），共 20 个通过；
+`npm run test:i18n-locales` 7 个通过；生产构建通过。Python：cron 运行时 91 个、工具发现 28 个、撤销运行时与网页请求处理 188 个通过。
+真实页面上的看板文字，以及网关任务存储、磁盘与包清单的核实，见 core 的四份 B 记录。
+
 ## 命名
 
 2026-12-07 起，功能在代码中由 undo 改名为 revert（含义同 `git revert`：任选操作反转效果，新记一条，历史不改写）：
